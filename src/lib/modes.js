@@ -50,7 +50,7 @@ export const MODES = [
     label: 'Two-wheeler',
     emoji: '🏍️',
     minKm: 1,
-    maxKm: 500,
+    maxKm: 200,
     speedKmh: 38,
     circuity: 1,
     overheadMin: 3,
