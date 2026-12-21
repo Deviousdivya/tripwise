@@ -1,0 +1,102 @@
+import { MODES } from './modes.js';
+import { priceTrip, spreadFor } from './cost.js';
+import { departuresBetween } from './schedule.js';
+import { addMinutes, isNightHour } from '../utils/time.js';
+
+const ROAD_FACTOR = 1.3; // straight line -> road fallback when routing is unavailable
+const SEARCH_AHEAD_H = 48;
+
+function pathKm(mode, d) {
+  if (mode.route === 'air') return d.straightKm * mode.circuity;
+  if (mode.route === 'foot') return d.footKm ?? d.straightKm * ROAD_FACTOR;
+  if (mode.route === 'bike') return d.bikeKm ?? d.straightKm * ROAD_FACTOR;
+  return (d.roadKm ?? d.straightKm * ROAD_FACTOR) * mode.circuity;
+}
+
+function movingMinutes(mode, km, d) {
+  if (mode.speedFromCar && d.carMinutes) return d.carMinutes / mode.speedFromCar;
+  return (km / mode.speedKmh) * 60;
+}
+
+function buildLeg(vehicleDeparts, pre, move, post) {
+  const leaveAt = addMinutes(vehicleDeparts, -pre);
+  const arrives = addMinutes(vehicleDeparts, move + post);
+  return {
+    leaveAt,
+    vehicleDeparts,
+    arrives,
+    waitMin: 0,
+    totalMin: pre + move + post,
+    night: isNightHour(arrives),
+  };
+}
+
+/** Candidate legs for one mode, or null when nothing fits. */
+function legsFor(mode, { when, anchor }, pre, move, post) {
+  if (mode.schedule.type === 'anytime') {
+    if (anchor === 'arrive') return [buildLeg(addMinutes(when, -(move + post)), pre, move, post)];
+    return [buildLeg(addMinutes(when, pre), pre, move, post)];
+  }
+  if (anchor === 'arrive') {
+    const latestDeparture = addMinutes(when, -(move + post));
+    const from = addMinutes(latestDeparture, -SEARCH_AHEAD_H * 60);
+    const deps = departuresBetween(mode.schedule, from, latestDeparture).slice(-3).reverse();
+    return deps.map((dep) => buildLeg(dep, pre, move, post));
+  }
+  const ready = addMinutes(when, pre);
+  const deps = departuresBetween(mode.schedule, ready, addMinutes(ready, SEARCH_AHEAD_H * 60)).slice(0, 3);
+  return deps.map((dep) => {
+    const leg = buildLeg(dep, pre, move, post);
+    leg.waitMin = Math.round((dep - ready) / 60000);
+    leg.totalMin += leg.waitMin;
+    return leg;
+  });
+}
+
+/**
+ * Build every viable transport option for a journey.
+ * d: { straightKm, roadKm?, carMinutes?, footKm?, bikeKm?, pax, when, anchor: 'depart'|'arrive' }
+ */
+export function planJourney(d) {
+  const options = [];
+  const skipped = [];
+  const pax = Math.max(1, d.pax ?? 1);
+
+  for (const mode of MODES) {
+    const km = pathKm(mode, d);
+    const gate = mode.route === 'air' ? d.straightKm : km;
+    if (gate < mode.minKm) {
+      skipped.push({ mode, reason: 'Too short a trip for this mode' });
+      continue;
+    }
+    if (gate > mode.maxKm) {
+      skipped.push({ mode, reason: 'Too far for this mode' });
+      continue;
+    }
+    const move = movingMinutes(mode, km, d);
+    const pre = Math.round(mode.overheadMin * 0.75);
+    const post = mode.overheadMin - pre;
+    const legs = legsFor(mode, d, pre, move, post);
+    if (!legs.length) {
+      skipped.push({ mode, reason: 'No departure fits your time window' });
+      continue;
+    }
+    const price = priceTrip(mode, km, pax);
+    const [lo, hi] = spreadFor(mode.id);
+    options.push({
+      mode,
+      km,
+      moveMin: move,
+      legs,
+      leg: legs[0],
+      pax,
+      vehicles: price.vehicles,
+      costTotal: price.total,
+      costPerPerson: price.perPerson,
+      costLow: price.perPerson * lo,
+      costHigh: price.perPerson * hi,
+      co2Person: price.co2Person,
+    });
+  }
+  return { options, skipped };
+}
