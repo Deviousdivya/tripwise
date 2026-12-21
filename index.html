@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TripWise – Compare routes, time and cost for any journey</title>
+    <meta
+      name="description"
+      content="Not sure how to get from A to B? TripWise compares walking, cycling, bike, cab, bus, train and flight by time, cost and CO₂ and shows the route on a map."
+    />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><img src="/favicon.svg" alt="" width="32" height="32" /><span>TripWise</span></div>
+      <p class="tagline">Find the best way to get there — cheapest, fastest or greenest.</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-label="Plan your journey">
+        <form id="trip-form" autocomplete="off" novalidate>
+          <div class="places">
+            <div class="field">
+              <label for="from">From</label>
+              <input id="from" type="text" placeholder="e.g. Connaught Place, Delhi" role="combobox" aria-expanded="false" aria-controls="from-list" required />
+              <ul id="from-list" class="suggest" role="listbox" hidden></ul>
+              <button type="button" id="locate" class="link small">📍 Use my location</button>
+            </div>
+            <button type="button" id="swap" class="swap" aria-label="Swap origin and destination" title="Swap">⇅</button>
+            <div class="field">
+              <label for="to">To</label>
+              <input id="to" type="text" placeholder="e.g. Jaipur, Rajasthan" role="combobox" aria-expanded="false" aria-controls="to-list" required />
+              <ul id="to-list" class="suggest" role="listbox" hidden></ul>
+            </div>
+          </div>
+
+          <fieldset class="anchor">
+            <legend class="sr-only">Time basis</legend>
+            <label><input type="radio" name="anchor" value="depart" checked /> Leave at</label>
+            <label><input type="radio" name="anchor" value="arrive" /> Arrive by</label>
+            <input id="when" type="datetime-local" aria-label="Date and time" required />
+          </fieldset>
+
+          <div class="row">
+            <div class="field">
+              <label for="pax">Travellers</label>
+              <input id="pax" type="number" min="1" max="12" value="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="budget">Max budget / person (₹)</label>
+              <input id="budget" type="number" min="0" step="50" placeholder="No limit" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="priority">I care most about</label>
+              <select id="priority"></select>
+            </div>
+          </div>
+
+          <button type="submit" id="go" class="primary">Find best options</button>
+        </form>
+
+        <div id="recent" class="recent" hidden></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+
+        <section id="summary" class="summary" hidden></section>
+        <section id="results" class="results" aria-label="Transport options"></section>
+
+        <section id="compare-wrap" hidden>
+          <h2>Compare side by side</h2>
+          <div id="compare" class="compare"></div>
+        </section>
+        <section id="skipped" class="skipped" hidden></section>
+      </section>
+
+      <aside class="mapwrap" aria-label="Route map"><div id="map"></div></aside>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Distances and road times come from OpenStreetMap routing. Fares and departure times are
+        <strong>planning estimates</strong>, not live prices or timetables — always confirm with the operator before booking.
+      </p>
+      <p>© 2026 TripWise · Map data © OpenStreetMap contributors</p>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
