@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/Deviousdivya/tripwise/actions/workflows/ci.yml/badge.svg)
 
+**Live:** https://tripwise-sigma-ruby.vercel.app
+
 Not sure how to get from A to B? TripWise compares **walking, cycling, two-wheeler, own car, cab, bus, train and flight** for any journey and shows the **time, cost, CO₂ and departure options** side by side, with the route on a map.
 
 ## Features
