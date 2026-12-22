@@ -1,7 +1,7 @@
 import { formatCo2, formatDuration, formatMoney } from '../utils/format.js';
 
 const COLUMNS = [
-  { key: 'label', title: 'Mode', value: (o) => o.mode.label, text: (o) => `${o.mode.emoji} ${o.mode.label}` },
+  { key: 'label', title: 'Mode', value: (o) => o.mode.label, text: (o) => o.mode.label },
   { key: 'time', title: 'Time', value: (o) => o.leg.totalMin, text: (o) => formatDuration(o.leg.totalMin) },
   {
     key: 'cost',
