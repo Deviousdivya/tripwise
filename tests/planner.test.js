@@ -81,3 +81,25 @@ describe('rankOptions', () => {
     expect(ranked[0].leg.totalMin).toBe(Math.min(...ranked.map((o) => o.leg.totalMin)));
   });
 });
+
+describe('live flight offers', () => {
+  const base = { straightKm: 1150, roadKm: 1420, carMinutes: 1500, pax: 2, anchor: 'depart' };
+  const when = new Date(2026, 5, 10, 8, 0);
+  const offers = [
+    { departs: '2026-06-10T07:00:00', arrives: '2026-06-10T09:10:00', pricePerPerson: 5200, carrier: 'A Air', stops: 0 },
+    { departs: '2026-06-10T14:00:00', arrives: '2026-06-10T16:10:00', pricePerPerson: 4300, carrier: 'B Air', stops: 0 },
+  ];
+  it('uses real offers we can still catch and marks them live', () => {
+    const f = planJourney({ ...base, when, liveFlights: offers }).options.find((o) => o.mode.id === 'flight');
+    expect(f.live).toBe(true);
+    expect(f.legs).toHaveLength(1); // the 07:00 flight has gone
+    expect(f.costPerPerson).toBe(4300);
+    expect(f.costTotal).toBe(8600);
+    expect(f.leg.carrier).toBe('B Air');
+  });
+  it('falls back to estimates when no offer is catchable', () => {
+    const late = new Date(2026, 5, 10, 22, 0);
+    const f = planJourney({ ...base, when: late, liveFlights: offers }).options.find((o) => o.mode.id === 'flight');
+    expect(f.live).toBe(false);
+  });
+});
