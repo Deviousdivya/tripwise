@@ -1,0 +1,146 @@
+import { CITIES, POPULAR_ROUTES, routeSlug, placeOf } from '../src/data/routes.js';
+import { planJourney } from '../src/lib/planner.js';
+import { rankOptions } from '../src/lib/ranking.js';
+import { haversineKm } from '../src/utils/geo.js';
+import { formatCo2, formatDistance, formatDuration, formatMoney } from '../src/utils/format.js';
+
+export const SITE_URL = process.env.SITE_URL || 'https://tripwise-sigma-ruby.vercel.app';
+const ROAD_FACTOR = 1.25;
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** Typical (wait-free) journey figures for a city pair, from the same model the app uses. */
+export function summariseRoute(aKey, bKey) {
+  const a = placeOf(aKey);
+  const b = placeOf(bKey);
+  const straightKm = haversineKm(a, b);
+  const roadKm = straightKm * ROAD_FACTOR;
+  const when = new Date(2026, 0, 5, 8, 0); // a Monday morning; only used to build departures
+  const { options } = planJourney({ straightKm, roadKm, pax: 1, when, anchor: 'depart' });
+  const ranked = rankOptions(options, 'balanced').map((o) => ({
+    id: o.mode.id,
+    label: o.mode.label,
+    minutes: Math.round(o.moveMin + o.mode.overheadMin),
+    low: Math.round(o.costLow),
+    high: Math.round(o.costHigh),
+    co2: o.co2Person,
+    tags: o.tags,
+  }));
+  return { a, b, straightKm, roadKm, options: ranked };
+}
+
+const appLink = (a, b) =>
+  `/?${new URLSearchParams({
+    f: `${a.lat},${a.lon},${a.label}`,
+    t: `${b.lat},${b.lon},${b.label}`,
+    n: '1',
+    a: 'depart',
+  })}`;
+
+export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
+  const A = CITIES[aKey];
+  const B = CITIES[bKey];
+  const s = summariseRoute(aKey, bKey);
+  const slug = routeSlug(aKey, bKey);
+  const url = `${SITE_URL}/routes/${slug}/`;
+  const cheapest = [...s.options].sort((x, y) => x.low - y.low)[0];
+  const fastest = [...s.options].sort((x, y) => x.minutes - y.minutes)[0];
+  const best = s.options.find((o) => o.tags.includes('Best pick')) ?? s.options[0];
+  const title = `${A.name} to ${B.name}: Train, Bus, Flight & Cab – Time and Fare | TripWise`;
+  const description = `Compare ways to travel from ${A.name} to ${B.name} (about ${Math.round(s.roadKm)} km by road). Cheapest: ${cheapest.label} from ${formatMoney(cheapest.low)}; fastest: ${fastest.label} in about ${formatDuration(fastest.minutes)}.`;
+
+  const faqs = [
+    [
+      `How far is ${A.name} from ${B.name}?`,
+      `${A.name} to ${B.name} is roughly ${Math.round(s.roadKm)} km by road and about ${Math.round(s.straightKm)} km in a straight line.`,
+    ],
+    [
+      `What is the cheapest way to travel from ${A.name} to ${B.name}?`,
+      `${cheapest.label} is typically the cheapest, from about ${formatMoney(cheapest.low)} per person. Fares vary by operator and how early you book.`,
+    ],
+    [
+      `What is the fastest way to get from ${A.name} to ${B.name}?`,
+      `${fastest.label} is usually fastest at around ${formatDuration(fastest.minutes)} door to door, including waiting and boarding.`,
+    ],
+  ];
+
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'TripWise', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Popular routes', item: `${SITE_URL}/#routes` },
+          { '@type': 'ListItem', position: 3, name: `${A.name} to ${B.name}`, item: url },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+      },
+    ],
+  };
+
+  const related = POPULAR_ROUTES.filter(([x, y]) => (x !== aKey || y !== bKey) && (x === aKey || y === bKey || x === bKey || y === aKey))
+    .slice(0, 6)
+    .map(([x, y]) => `<li><a href="/routes/${routeSlug(x, y)}/">${esc(CITIES[x].name)} to ${esc(CITIES[y].name)}</a></li>`)
+    .join('');
+
+  const rows = s.options
+    .map(
+      (o) => `<tr><th scope="row">${esc(o.label)}</th><td>${formatDuration(o.minutes)}</td><td>${
+        o.high === 0 ? 'Free' : `${formatMoney(o.low)} – ${formatMoney(o.high)}`
+      }</td><td>${formatCo2(o.co2)}</td></tr>`,
+    )
+    .join('');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}" />
+<link rel="canonical" href="${url}" />
+<meta name="theme-color" content="#0b2239" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(description)}" />
+<meta property="og:url" content="${url}" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+${css ? `<link rel="stylesheet" href="${css}" />` : ''}
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+</head>
+<body>
+<header class="site-header"><div class="container bar"><a class="logo" href="/"><img src="/favicon.svg" alt="" width="34" height="34" /><span>TripWise</span></a><nav aria-label="Primary"><a href="/#how">How it works</a><a href="/#routes">Popular routes</a><a href="/#faq">FAQ</a></nav></div></header>
+<main class="page"><div class="container narrow">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">TripWise</a> › <a href="/#routes">Popular routes</a> › ${esc(A.name)} to ${esc(B.name)}</nav>
+<h1>${esc(A.name)} to ${esc(B.name)}: the best ways to travel</h1>
+<p class="lead">About ${Math.round(s.roadKm)} km by road. ${esc(best.label)} is our best all-round pick, ${esc(cheapest.label)} is usually cheapest and ${esc(fastest.label)} is usually fastest.</p>
+<a class="cta" href="${esc(appLink(placeOf(aKey), placeOf(bKey)))}">Plan this trip with live routing</a>
+<div class="facts">
+<div class="fact"><b>${formatDistance(s.roadKm)}</b><span>Approx. road distance</span></div>
+<div class="fact"><b>${formatMoney(cheapest.low)}+</b><span>Cheapest: ${esc(cheapest.label)}</span></div>
+<div class="fact"><b>${formatDuration(fastest.minutes)}</b><span>Fastest: ${esc(fastest.label)}</span></div>
+</div>
+<h2>Compare ${esc(A.name)} to ${esc(B.name)} options</h2>
+<div class="card"><table><thead><tr><th scope="col">Mode</th><th scope="col">Typical time</th><th scope="col">Fare per person</th><th scope="col">CO₂</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="detail-note" style="margin-top:10px;color:#5b6b7b;font-size:.85rem">Typical door-to-door times and fare ranges are planning estimates, not live prices. Use the planner for your date and time, and confirm with the operator before booking.</p>
+<h2>Frequently asked questions</h2>
+<div class="prose">${faqs.map(([q, a]) => `<h3 style="margin:16px 0 4px">${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>
+${related ? `<h2>Related routes</h2><ul class="related">${related}</ul>` : ''}
+</div></main>
+<footer class="site-footer"><div class="container foot-in"><div><a class="logo light" href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span>TripWise</span></a><p>Compare every way to travel between two places.</p></div><p class="fine">Estimates only. © 2026 TripWise.</p></div></footer>
+${js}
+</body>
+</html>
+`;
+}
+
+export function renderSitemap(routes) {
+  const urls = [`${SITE_URL}/`, ...routes.map(([a, b]) => `${SITE_URL}/routes/${routeSlug(a, b)}/`)];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((u) => `  <url><loc>${u}</loc></url>`)
+    .join('\n')}\n</urlset>\n`;
+}
