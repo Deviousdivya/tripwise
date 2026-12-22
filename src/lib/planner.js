@@ -53,6 +53,35 @@ function legsFor(mode, { when, anchor }, pre, move, post) {
   });
 }
 
+/** Legs built from real flight offers (see api/flights.js) that we can still catch. */
+function liveFlightLegs(offers, when, pre, post) {
+  const ready = addMinutes(when, pre);
+  return offers
+    .map((o) => {
+      const dep = new Date(o.departs);
+      const arr = new Date(o.arrives);
+      return { o, dep, arr };
+    })
+    .filter(({ dep, arr }) => !Number.isNaN(dep) && !Number.isNaN(arr) && dep >= ready)
+    .sort((a, b) => a.dep - b.dep)
+    .slice(0, 4)
+    .map(({ o, dep, arr }) => {
+      const arrives = addMinutes(arr, post);
+      const wait = Math.round((dep - ready) / 60000);
+      return {
+        leaveAt: addMinutes(dep, -pre),
+        vehicleDeparts: dep,
+        arrives,
+        waitMin: wait,
+        totalMin: Math.round((arrives - addMinutes(dep, -pre)) / 60000) + 0,
+        night: isNightHour(arrives),
+        price: o.pricePerPerson,
+        carrier: o.carrier,
+        stops: o.stops,
+      };
+    });
+}
+
 /**
  * Build every viable transport option for a journey.
  * d: { straightKm, roadKm?, carMinutes?, footKm?, bikeKm?, pax, when, anchor: 'depart'|'arrive' }
@@ -76,17 +105,32 @@ export function planJourney(d) {
     const move = movingMinutes(mode, km, d);
     const pre = Math.round(mode.overheadMin * 0.75);
     const post = mode.overheadMin - pre;
-    const legs = legsFor(mode, d, pre, move, post);
+    let legs = legsFor(mode, d, pre, move, post);
+    let live = false;
+    if (mode.id === 'flight' && d.anchor !== 'arrive' && d.liveFlights?.length) {
+      const real = liveFlightLegs(d.liveFlights, d.when, pre, post);
+      if (real.length) {
+        legs = real;
+        live = true;
+      }
+    }
     if (!legs.length) {
       skipped.push({ mode, reason: 'No departure fits your time window' });
       continue;
     }
     const price = priceTrip(mode, km, pax);
-    const [lo, hi] = spreadFor(mode.id);
+    let [lo, hi] = spreadFor(mode.id);
+    if (live) {
+      const cheapest = Math.min(...legs.map((l) => l.price));
+      price.perPerson = cheapest;
+      price.total = cheapest * pax;
+      lo = hi = 1;
+    }
     options.push({
       mode,
       km,
       moveMin: move,
+      live,
       legs,
       leg: legs[0],
       pax,
