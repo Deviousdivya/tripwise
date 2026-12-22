@@ -3,90 +3,229 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TripWise – Compare routes, time and cost for any journey</title>
+    <title>TripWise – Compare Train, Bus, Flight &amp; Cab Routes, Time and Fare</title>
     <meta
       name="description"
-      content="Not sure how to get from A to B? TripWise compares walking, cycling, bike, cab, bus, train and flight by time, cost and CO₂ and shows the route on a map."
+      content="Compare train, bus, flight, cab and car options between any two places in India. See travel time, estimated fares, departures and CO₂ side by side, with the route on a map."
     />
-    <meta name="theme-color" content="#0f766e" />
-    <meta property="og:title" content="TripWise – the smartest way to get there" />
-    <meta property="og:description" content="Compare time, cost and CO₂ across walking, cab, bus, train and flight, with the route on a map." />
-    <meta property="og:type" content="website" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="keywords" content="route planner, compare train bus flight, cheapest way to travel, travel time calculator, journey planner India" />
+    <meta name="theme-color" content="#0b2239" />
+    <link rel="canonical" href="https://tripwise-sigma-ruby.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TripWise" />
+    <meta property="og:title" content="TripWise – The smartest way to get there" />
+    <meta property="og:description" content="Compare train, bus, flight and cab by time, fare and CO₂ for any journey in India." />
+    <meta property="og:url" content="https://tripwise-sigma-ruby.vercel.app/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="TripWise – The smartest way to get there" />
+    <meta name="twitter:description" content="Compare train, bus, flight and cab by time, fare and CO₂." />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "TripWise",
+            "url": "https://tripwise-sigma-ruby.vercel.app/",
+            "applicationCategory": "TravelApplication",
+            "operatingSystem": "Any",
+            "description": "Compare train, bus, flight, cab and car options between any two places by travel time, estimated fare and CO2.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does TripWise find the best way to travel?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Enter where you are starting, where you are going, when you want to leave and how many people are travelling. TripWise gets the real road route, then compares every sensible mode of transport by total time, estimated fare, comfort and CO2, and ranks them for you." }
+              },
+              {
+                "@type": "Question",
+                "name": "Are the fares and timings live?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Road distances and driving times come from live OpenStreetMap routing. Train and bus fares and timetables are modelled estimates, and flight fares are live when a flight data provider is connected. Every result is labelled, and we link to IRCTC, redBus and Google Flights so you can confirm before booking." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I filter results by price, time or comfort?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. After you search, use the filters to limit transport modes, maximum price, maximum travel time, minimum comfort and night arrivals, and sort by recommended, cheapest, fastest, greenest or most comfortable." }
+              },
+              {
+                "@type": "Question",
+                "name": "Does TripWise work for groups?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Set the number of travellers and shared costs such as a cab or your own car are split between everyone, adding a second vehicle if the group is larger than four." }
+              },
+              {
+                "@type": "Question",
+                "name": "Is TripWise free?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. TripWise is free to use and needs no account." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <header class="top">
-      <div class="brand"><img src="/favicon.svg" alt="" width="32" height="32" /><span>TripWise</span></div>
-      <p class="tagline">Find the best way to get there — cheapest, fastest or greenest.</p>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container bar">
+        <a class="logo" href="/" aria-label="TripWise home"><img src="/favicon.svg" alt="" width="34" height="34" /><span>TripWise</span></a>
+        <nav aria-label="Primary">
+          <a href="/#how">How it works</a>
+          <a href="/#routes">Popular routes</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+      </div>
     </header>
 
-    <main class="layout">
-      <section class="panel" aria-label="Plan your journey">
-        <form id="trip-form" autocomplete="off" novalidate>
-          <div class="places">
-            <div class="field">
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="container hero-in">
+          <div id="hero-copy" class="hero-copy">
+            <p class="eyebrow">Journey planner for India</p>
+            <h1>Find the smartest way to get from A to B</h1>
+            <p class="lead">
+              Compare train, bus, flight, cab and car side by side — by time, fare, comfort and carbon — then book with
+              confidence.
+            </p>
+          </div>
+
+          <form id="trip-form" class="search" autocomplete="off" novalidate aria-label="Search your journey">
+            <div class="s-field s-from">
               <label for="from">From</label>
-              <input id="from" type="text" placeholder="e.g. Connaught Place, Delhi" role="combobox" aria-expanded="false" aria-controls="from-list" required />
+              <div class="inp"><span data-icon="pin"></span><input id="from" type="text" placeholder="City, address or landmark" role="combobox" aria-expanded="false" aria-controls="from-list" required /></div>
               <ul id="from-list" class="suggest" role="listbox" hidden></ul>
-              <button type="button" id="locate" class="link small">📍 Use my location</button>
             </div>
-            <button type="button" id="swap" class="swap" aria-label="Swap origin and destination" title="Swap">⇅</button>
-            <div class="field">
+            <button type="button" id="swap" class="swap" aria-label="Swap origin and destination" title="Swap"><span data-icon="swap"></span></button>
+            <div class="s-field s-to">
               <label for="to">To</label>
-              <input id="to" type="text" placeholder="e.g. Jaipur, Rajasthan" role="combobox" aria-expanded="false" aria-controls="to-list" required />
+              <div class="inp"><span data-icon="navigate"></span><input id="to" type="text" placeholder="City, address or landmark" role="combobox" aria-expanded="false" aria-controls="to-list" required /></div>
               <ul id="to-list" class="suggest" role="listbox" hidden></ul>
             </div>
-          </div>
-
-          <fieldset class="anchor">
-            <legend class="sr-only">Time basis</legend>
-            <label><input type="radio" name="anchor" value="depart" checked /> Leave at</label>
-            <label><input type="radio" name="anchor" value="arrive" /> Arrive by</label>
-            <input id="when" type="datetime-local" aria-label="Date and time" required />
-          </fieldset>
-
-          <div class="row">
-            <div class="field">
-              <label for="pax">Travellers</label>
-              <input id="pax" type="number" min="1" max="12" value="1" inputmode="numeric" />
+            <div class="s-field s-date">
+              <label for="date">Date</label>
+              <div class="inp"><span data-icon="calendar"></span><input id="date" type="date" required /></div>
             </div>
-            <div class="field">
-              <label for="budget">Max budget / person (₹)</label>
-              <input id="budget" type="number" min="0" step="50" placeholder="No limit" inputmode="numeric" />
+            <div class="s-field s-time">
+              <label for="time">Leave at</label>
+              <div class="inp"><span data-icon="clock"></span><input id="time" type="time" required /></div>
             </div>
-            <div class="field">
-              <label for="priority">I care most about</label>
-              <select id="priority"></select>
+            <div class="s-field s-pax">
+              <label id="pax-label">Travellers</label>
+              <div class="stepper" role="group" aria-labelledby="pax-label">
+                <button type="button" id="pax-minus" aria-label="Fewer travellers"><span data-icon="minus"></span></button>
+                <output id="pax-out" aria-live="polite">1</output>
+                <button type="button" id="pax-plus" aria-label="More travellers"><span data-icon="plus"></span></button>
+              </div>
+              <input id="pax" type="hidden" value="1" />
             </div>
-          </div>
-
-          <button type="submit" id="go" class="primary">Find best options</button>
-        </form>
-
-        <div id="recent" class="recent" hidden></div>
-        <div id="status" class="status" role="status" aria-live="polite"></div>
-
-        <section id="summary" class="summary" hidden></section>
-        <section id="results" class="results" aria-label="Transport options"></section>
-
-        <section id="compare-wrap" hidden>
-          <h2>Compare side by side</h2>
-          <div id="compare" class="compare"></div>
-        </section>
-        <section id="skipped" class="skipped" hidden></section>
+            <button type="submit" id="go" class="cta"><span data-icon="search"></span><span>Search</span></button>
+          </form>
+          <p class="locate-row"><button type="button" id="locate" class="link"><span data-icon="locate" data-size="16"></span> Use my current location as the starting point</button></p>
+        </div>
       </section>
 
-      <aside class="mapwrap" aria-label="Route map"><div id="map"></div></aside>
+      <div id="status" class="status container" role="status" aria-live="polite"></div>
+
+      <section id="results-view" class="results-view" hidden aria-label="Search results">
+        <div class="container">
+          <div id="summary" class="trip-summary"></div>
+          <div class="results-grid">
+            <aside id="filters" class="filters" aria-label="Filters"></aside>
+            <div class="results-col">
+              <div class="toolbar">
+                <p id="count" class="count" aria-live="polite"></p>
+                <button type="button" id="filters-toggle" class="ghost only-mobile"><span data-icon="filters" data-size="16"></span> Filters</button>
+                <label class="sort">Sort by <select id="sort"></select></label>
+              </div>
+              <div id="hubs"></div>
+              <div id="results" class="results"></div>
+              <details class="compare-details" id="compare-wrap" hidden>
+                <summary>Compare all options side by side</summary>
+                <div id="compare" class="compare"></div>
+              </details>
+              <div id="skipped" class="skipped" hidden></div>
+            </div>
+            <div class="map-col"><div id="map" role="img" aria-label="Map of the selected route"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="recent" class="container recent" hidden></div>
+
+      <div id="home">
+        <section class="band trust" aria-label="Why TripWise">
+          <div class="container grid4">
+            <div class="feat"><span class="feat-ico" data-icon="route" data-size="26"></span><h2>Every mode, one search</h2><p>Train, bus, flight, cab, car, two-wheeler, cycle and walking compared in seconds.</p></div>
+            <div class="feat"><span class="feat-ico" data-icon="clock" data-size="26"></span><h2>Real door-to-door time</h2><p>Includes waiting, boarding, check-in and the next departures after your leave time.</p></div>
+            <div class="feat"><span class="feat-ico" data-icon="rupee" data-size="26"></span><h2>Clear fare estimates</h2><p>Per-person and group totals, with live flight fares when a provider is connected.</p></div>
+            <div class="feat"><span class="feat-ico" data-icon="leaf" data-size="26"></span><h2>Greener choices</h2><p>CO₂ per traveller on every option, so the low-carbon route is easy to spot.</p></div>
+          </div>
+        </section>
+
+        <section class="band" id="how">
+          <div class="container">
+            <h2 class="section-title">How TripWise works</h2>
+            <ol class="steps">
+              <li><span class="n">1</span><h3>Tell us your trip</h3><p>Where from, where to, when you want to leave and how many of you are going.</p></li>
+              <li><span class="n">2</span><h3>We compare every option</h3><p>Live road routing plus fare and timetable models for trains, buses and flights.</p></li>
+              <li><span class="n">3</span><h3>Filter, pick and book</h3><p>Narrow by price, time, comfort or mode, then jump to the operator to confirm and book.</p></li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="band alt" id="routes">
+          <div class="container">
+            <h2 class="section-title">Popular routes</h2>
+            <ul class="route-grid">
+              <li><a href="/routes/delhi-to-jaipur/">Delhi <span>→</span> Jaipur</a></li>
+              <li><a href="/routes/delhi-to-agra/">Delhi <span>→</span> Agra</a></li>
+              <li><a href="/routes/delhi-to-chandigarh/">Delhi <span>→</span> Chandigarh</a></li>
+              <li><a href="/routes/delhi-to-lucknow/">Delhi <span>→</span> Lucknow</a></li>
+              <li><a href="/routes/delhi-to-mumbai/">Delhi <span>→</span> Mumbai</a></li>
+              <li><a href="/routes/mumbai-to-pune/">Mumbai <span>→</span> Pune</a></li>
+              <li><a href="/routes/mumbai-to-goa/">Mumbai <span>→</span> Goa</a></li>
+              <li><a href="/routes/mumbai-to-ahmedabad/">Mumbai <span>→</span> Ahmedabad</a></li>
+              <li><a href="/routes/bengaluru-to-chennai/">Bengaluru <span>→</span> Chennai</a></li>
+              <li><a href="/routes/bengaluru-to-hyderabad/">Bengaluru <span>→</span> Hyderabad</a></li>
+              <li><a href="/routes/bengaluru-to-kochi/">Bengaluru <span>→</span> Kochi</a></li>
+              <li><a href="/routes/kolkata-to-delhi/">Kolkata <span>→</span> Delhi</a></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="band" id="faq">
+          <div class="container narrow">
+            <h2 class="section-title">Frequently asked questions</h2>
+            <details><summary>How does TripWise find the best way to travel?</summary><p>Enter where you are starting, where you are going, when you want to leave and how many people are travelling. TripWise gets the real road route, then compares every sensible mode of transport by total time, estimated fare, comfort and CO₂, and ranks them for you.</p></details>
+            <details><summary>Are the fares and timings live?</summary><p>Road distances and driving times come from live OpenStreetMap routing. Train and bus fares and timetables are modelled estimates, and flight fares are live when a flight data provider is connected. Every result is labelled, and we link to IRCTC, redBus and Google Flights so you can confirm before booking.</p></details>
+            <details><summary>Can I filter results by price, time or comfort?</summary><p>Yes. After you search, use the filters to limit transport modes, maximum price, maximum travel time, minimum comfort and night arrivals, and sort by recommended, cheapest, fastest, greenest or most comfortable.</p></details>
+            <details><summary>Does TripWise work for groups?</summary><p>Yes. Set the number of travellers and shared costs such as a cab or your own car are split between everyone, adding a second vehicle if the group is larger than four.</p></details>
+            <details><summary>Is TripWise free?</summary><p>Yes. TripWise is free to use and needs no account.</p></details>
+          </div>
+        </section>
+      </div>
     </main>
 
-    <noscript><p class="foot">TripWise needs JavaScript to search places and draw maps.</p></noscript>
-    <footer class="foot">
-      <p>
-        Distances and road times come from OpenStreetMap routing. Fares and departure times are
-        <strong>planning estimates</strong>, not live prices or timetables — always confirm with the operator before booking.
-      </p>
-      <p>© 2026 TripWise · Map data © OpenStreetMap contributors</p>
+    <noscript><p class="container note-ns">TripWise needs JavaScript to search places and draw maps.</p></noscript>
+
+    <footer class="site-footer">
+      <div class="container foot-in">
+        <div>
+          <a class="logo light" href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span>TripWise</span></a>
+          <p>Compare every way to travel between two places.</p>
+        </div>
+        <p class="fine">
+          Road data © OpenStreetMap contributors. Fares and timetables for trains and buses are <strong>planning estimates</strong>, not live
+          prices — confirm with the operator before booking. © 2026 TripWise.
+        </p>
+      </div>
     </footer>
     <script type="module" src="/src/main.js"></script>
   </body>
