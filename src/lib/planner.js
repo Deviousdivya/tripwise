@@ -15,6 +15,8 @@ function pathKm(mode, d) {
 
 function movingMinutes(mode, km, d) {
   if (mode.speedFromCar && d.carMinutes) return d.carMinutes / mode.speedFromCar;
+  // No routing data: highways are much faster than city streets.
+  if (mode.speedFromCar) return (km / ((km > 60 ? 62 : 32) * mode.speedFromCar)) * 60;
   return (km / mode.speedKmh) * 60;
 }
 
