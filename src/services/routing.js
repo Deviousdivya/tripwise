@@ -30,12 +30,7 @@ export async function fetchRoutes(profile, from, to, { alternatives = false, tim
   }
 }
 
-/** Fetch car, cycle and walking routes in parallel (only the profiles that make sense). */
-export async function fetchAllRoutes(from, to, straightKm) {
-  const [car, bike, foot] = await Promise.all([
-    fetchRoutes('car', from, to, { alternatives: true }),
-    straightKm <= 60 ? fetchRoutes('bike', from, to) : null,
-    straightKm <= 12 ? fetchRoutes('foot', from, to) : null,
-  ]);
-  return { car, bike, foot };
+/** Road route for cab and bus (with alternatives for the map). */
+export async function fetchAllRoutes(from, to) {
+  return { car: await fetchRoutes('car', from, to, { alternatives: true }) };
 }
