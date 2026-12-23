@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { formatCo2, formatDistance, formatDuration, formatMoney } from '../src/utils/format.js';
 
-export const SITE_URL = process.env.SITE_URL || 'https://tripwise-sigma-ruby.vercel.app';
+import { SITE_URL, header, footer } from '../src/layout.mjs';
+export { SITE_URL };
 const ROAD_FACTOR = 1.25;
 
 let trainIndex;
@@ -39,7 +40,7 @@ export function summariseRoute(aKey, bKey) {
 }
 
 const appLink = (a, b) =>
-  `/?${new URLSearchParams({
+  `/plan/?${new URLSearchParams({
     f: `${a.lat},${a.lon},${a.label}`,
     t: `${b.lat},${b.lon},${b.label}`,
     n: '1',
@@ -98,7 +99,7 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
 
   const rows = s.options
     .map(
-      (o) => `<tr><th scope="row">${esc(o.label)}</th><td>${formatDuration(o.minutes)}</td><td>${
+      (o) => `<tr><th scope="row" style="color:inherit;text-transform:none;letter-spacing:0;font-size:inherit">${esc(o.label)}</th><td>${formatDuration(o.minutes)}</td><td>${
         o.high === 0 ? 'Free' : `${formatMoney(o.low)} – ${formatMoney(o.high)}`
       }</td><td>${formatCo2(o.co2)}</td></tr>`,
     )
@@ -112,7 +113,7 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
 <link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#0b2239" />
+<meta name="theme-color" content="#1f3a35" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
@@ -122,33 +123,37 @@ ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<header class="site-header"><div class="container bar"><a class="logo" href="/"><img src="/favicon.svg" alt="" width="34" height="34" /><span>TripWise</span></a><nav aria-label="Primary"><a href="/#how">How it works</a><a href="/#routes">Popular routes</a><a href="/#faq">FAQ</a></nav></div></header>
-<main class="page"><div class="container narrow">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">TripWise</a> › <a href="/#routes">Popular routes</a> › ${esc(A.name)} to ${esc(B.name)}</nav>
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop">
+${header('routes')}
+<section class="page-hero"><div class="container narrow">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">TripWise</a> › <a href="/routes/">Popular routes</a> › ${esc(A.name)} to ${esc(B.name)}</nav>
 <h1>${esc(A.name)} to ${esc(B.name)}: the best ways to travel</h1>
-<p class="lead">About ${Math.round(s.roadKm)} km by road. ${esc(best.label)} is our best all-round pick, ${esc(cheapest.label)} is usually cheapest and ${esc(fastest.label)} is usually fastest.</p>
-<a class="cta" href="${esc(appLink(placeOf(aKey), placeOf(bKey)))}">Plan this trip with live routing</a>
+<p class="lead">About ${Math.round(s.roadKm)} km by road. ${esc(best.label)} is our best all-round pick, ${esc(cheapest.label)} is usually the cheapest and ${esc(fastest.label)} is usually the fastest.</p>
+<p style="margin-top:22px"><a class="btn btn-primary" href="${esc(appLink(placeOf(aKey), placeOf(bKey)))}">Plan this trip for your date</a></p>
+</div></section>
+</div>
+<main id="main" class="page-body page"><div class="container narrow">
 <div class="facts">
 <div class="fact"><b>${formatDistance(s.roadKm)}</b><span>Approx. road distance</span></div>
 <div class="fact"><b>${formatMoney(cheapest.low)}+</b><span>Cheapest: ${esc(cheapest.label)}</span></div>
 <div class="fact"><b>${formatDuration(fastest.minutes)}</b><span>Fastest: ${esc(fastest.label)}</span></div>
 </div>
-<h2>Compare ${esc(A.name)} to ${esc(B.name)} options</h2>
-<div class="card"><table><thead><tr><th scope="col">Mode</th><th scope="col">Typical time</th><th scope="col">Fare per person</th><th scope="col">CO₂</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="detail-note" style="margin-top:10px;color:#5b6b7b;font-size:.85rem">Typical door-to-door times and fare ranges are planning estimates, not live prices. Use the planner for your date and time, and confirm with the operator before booking.</p>
-<h2>Frequently asked questions</h2>
-<div class="prose">${faqs.map(([q, a]) => `<h3 style="margin:16px 0 4px">${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>
-${related ? `<h2>Related routes</h2><ul class="related">${related}</ul>` : ''}
+<h2 class="sec">Compare ${esc(A.name)} to ${esc(B.name)} options</h2>
+<div class="tbl"><table><thead><tr><th scope="col">Mode</th><th scope="col">Typical time</th><th scope="col">Fare per person</th><th scope="col">CO₂</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="note">Train times come from the Indian Railways timetable (open data) and airlines from open route data; fares are estimates, not live prices. Use the planner for your date and confirm with the operator before booking. <a class="link" href="/sources/">How we source data</a>.</p>
+<h2 class="sec">Frequently asked questions</h2>
+<div class="prose">${faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>
+${related ? `<h2 class="sec">Related routes</h2><ul class="related">${related}</ul>` : ''}
 </div></main>
-<footer class="site-footer"><div class="container foot-in"><div><a class="logo light" href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span>TripWise</span></a><p>Compare every way to travel between two places.</p></div><p class="fine">Estimates only. © 2026 TripWise.</p></div></footer>
-${js}
+${footer()}
 </body>
 </html>
 `;
 }
 
 export function renderSitemap(routes) {
-  const urls = [`${SITE_URL}/`, ...routes.map(([a, b]) => `${SITE_URL}/routes/${routeSlug(a, b)}/`)];
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/plan/`, `${SITE_URL}/routes/`, `${SITE_URL}/sources/`, ...routes.map(([a, b]) => `${SITE_URL}/routes/${routeSlug(a, b)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${u}</loc></url>`)
     .join('\n')}\n</urlset>\n`;
