@@ -1,5 +1,5 @@
-import airports from '../data/airports-in.json';
-import routes from '../data/flight-routes-in.json';
+import airports from '../data/airports-in.json' with { type: 'json' };
+import routes from '../data/flight-routes-in.json' with { type: 'json' };
 import { FLIGHT } from './modes.js';
 import { haversineKm } from '../utils/geo.js';
 import { addMinutes, atMinutesOfDay, isNightHour } from '../utils/time.js';
