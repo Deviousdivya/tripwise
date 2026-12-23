@@ -13,7 +13,7 @@ describe('static route pages', () => {
     const s = summariseRoute('delhi', 'jaipur');
     expect(s.roadKm).toBeGreaterThan(200);
     expect(s.roadKm).toBeLessThan(400);
-    expect(s.options.length).toBeGreaterThan(3);
+    expect(s.options.map((o) => o.id)).toEqual(expect.arrayContaining(['cab', 'bus', 'train']));
   });
   it('renders crawlable HTML with title, canonical, JSON-LD and a planner link', () => {
     const html = renderRoutePage('delhi', 'jaipur', { css: '/assets/x.css' });
@@ -22,10 +22,10 @@ describe('static route pages', () => {
     expect(html).toContain('/routes/delhi-to-jaipur/');
     expect(html).toContain('application/ld+json');
     expect(html).toContain('<h1>Delhi to Jaipur');
-    expect(html).toContain('href="/?f=');
+    expect(html).toContain('href="/plan/?f=');
   });
   it('builds a sitemap including every route', () => {
     const xml = renderSitemap(POPULAR_ROUTES);
-    expect(xml.match(/<loc>/g)).toHaveLength(POPULAR_ROUTES.length + 1);
+    expect(xml.match(/<loc>/g)).toHaveLength(POPULAR_ROUTES.length + 4);
   });
 });
