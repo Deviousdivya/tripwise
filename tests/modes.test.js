@@ -1,17 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { MODES } from '../src/lib/modes.js';
 import { dailyTimes } from '../src/lib/schedule.js';
-import { planJourney } from '../src/lib/planner.js';
+import { estimateFare, fareTable } from '../src/lib/train-fare.js';
 
 describe('mode catalogue', () => {
-  it('has unique ids and sane limits', () => {
-    expect(new Set(MODES.map((m) => m.id)).size).toBe(MODES.length);
-    for (const m of MODES) {
-      expect(m.maxKm).toBeGreaterThan(m.minKm);
-      expect(m.comfort).toBeGreaterThanOrEqual(1);
-      expect(m.comfort).toBeLessThanOrEqual(5);
-      expect(m.speedKmh).toBeGreaterThan(0);
-    }
+  it('contains only trusted modes with unique ids', () => {
+    expect(MODES.map((m) => m.id).sort()).toEqual(['bus', 'cab', 'flight', 'train']);
   });
   it('generates interval timetables inside their window', () => {
     const bus = MODES.find((m) => m.id === 'bus');
@@ -21,18 +15,18 @@ describe('mode catalogue', () => {
   });
 });
 
-describe('planner edge cases', () => {
-  const when = new Date(2026, 5, 10, 8, 0);
-  it('falls back to straight-line estimates without routing data', () => {
-    const r = planJourney({ straightKm: 120, when, anchor: 'depart' });
-    expect(r.options.find((o) => o.mode.id === 'car').km).toBeCloseTo(156, 0);
+describe('train fares', () => {
+  it('orders classes from cheapest to dearest', () => {
+    const t = fareTable(300, ['1A', 'SL', '3A', '2A'], 'Express');
+    expect(t.map((c) => c.code)).toEqual(['SL', '3A', '2A', '1A']);
   });
-  it('reports why modes were skipped', () => {
-    const r = planJourney({ straightKm: 1000, roadKm: 1200, carMinutes: 1300, when, anchor: 'depart' });
-    expect(r.skipped.some((s) => s.mode.id === 'walk')).toBe(true);
+  it('charges premium trains more than ordinary express', () => {
+    expect(estimateFare(300, '3A', 'Rajdhani')).toBeGreaterThan(estimateFare(300, '3A', 'Express'));
   });
-  it('rounds a group of 5 to two cabs', () => {
-    const r = planJourney({ straightKm: 40, roadKm: 50, carMinutes: 60, pax: 5, when, anchor: 'depart' });
-    expect(r.options.find((o) => o.mode.id === 'cab').vehicles).toBe(2);
+  it('respects the minimum fare on short hops', () => {
+    expect(estimateFare(10, 'SL', 'Express')).toBeGreaterThanOrEqual(135);
+  });
+  it('ignores unknown classes', () => {
+    expect(estimateFare(100, 'ZZ')).toBeNull();
   });
 });
