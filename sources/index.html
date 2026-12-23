@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Sources and Methodology – Where TripWise Numbers Come From</title>
+    <meta name="description" content="Every TripWise result shows its source. See which data is live, which comes from open datasets (Indian Railways timetable, OpenFlights) and which fares are estimates." />
+    <meta name="theme-color" content="#1f3a35" />
+    <link rel="canonical" href="https://tripwise-sigma-ruby.vercel.app/sources/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content="Data sources – TripWise" />
+    <meta property="og:url" content="https://tripwise-sigma-ruby.vercel.app/sources/" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="backdrop">
+      <!--@header sources-->
+      <section class="page-hero">
+        <div class="container narrow">
+          <span class="eyebrow">Transparency</span>
+          <h1>Where every number comes from.</h1>
+          <p class="lead">TripWise labels each piece of data as <span class="tag live">Live</span> <span class="tag dataset">Dataset</span> or <span class="tag estimate">Estimated</span> so you know exactly how far to trust it.</p>
+        </div>
+      </section>
+    </div>
+    <main id="main" class="page-body">
+      <div class="container narrow source-grid">
+        <article class="source">
+          <h3>Indian Railways timetable</h3><span class="tag dataset">Dataset</span>
+          <p>Train numbers, names, stops, departure and arrival times and available classes come from the open railways dataset published by DataMeet, which was compiled from the Indian Railways timetable. We find trains that stop at stations near your start and destination, in the right direction.</p>
+          <p class="meta">Limits: a snapshot, not live. It does not know running days, cancellations, newly introduced trains or seat availability. Confirm on IRCTC. · <a href="https://github.com/datameet/railways" rel="noopener noreferrer">datameet/railways</a></p>
+        </article>
+        <article class="source">
+          <h3>Train fares</h3><span class="tag estimate">Estimated</span>
+          <p>Fares are calculated from the distance between the two stations, the class (Sleeper, 3A, 2A, 1A, Chair Car) and the train category, using published per-kilometre class tariffs plus reservation, superfast charges and GST. Dynamic pricing, Tatkal and catering charges are not included.</p>
+        </article>
+        <article class="source">
+          <h3>Road route for cab and bus</h3><span class="tag live">Live</span>
+          <p>Distance, drive time and the route drawn on the map come from OpenStreetMap routing (OSRM) for your exact start and destination.</p>
+          <p class="meta"><a href="https://routing.openstreetmap.de" rel="noopener noreferrer">routing.openstreetmap.de</a></p>
+        </article>
+        <article class="source">
+          <h3>Cab and bus fares</h3><span class="tag estimate">Estimated</span>
+          <p>Cab fares use a typical per-kilometre outstation tariff, split between up to four travellers per cab. Bus fares and timings use a typical AC bus tariff and service pattern, because bus operators do not publish an open API. Use redBus or the operator to confirm.</p>
+        </article>
+        <article class="source">
+          <h3>Airports and airline routes</h3><span class="tag dataset">Dataset</span>
+          <p>We only show a flight when an airline has really flown between airports near your start and destination, using the OpenFlights airport and route data limited to major Indian carriers. The cab to and from each airport is included in time and cost.</p>
+          <p class="meta">Limits: a 2017 snapshot, so very new routes can be missing and discontinued ones can remain. · <a href="https://openflights.org/data" rel="noopener noreferrer">openflights.org/data</a></p>
+        </article>
+        <article class="source">
+          <h3>Flight times and fares</h3><span class="tag estimate">Estimated</span> <span class="tag live">Live when connected</span>
+          <p>Without a flight data provider, departure times and fares are estimated from distance on a route that really exists. When an Amadeus Self-Service key is added to the deployment, TripWise shows real offers with real departure times and prices, labelled Live.</p>
+        </article>
+        <article class="source">
+          <h3>Places and maps</h3><span class="tag live">Live</span>
+          <p>Place search uses Photon with Nominatim as a fallback. Map tiles are CARTO basemaps built on OpenStreetMap data.</p>
+        </article>
+        <div class="callout"><strong>What we do not do.</strong> We do not scrape IRCTC, redBus or airline sites, and we never show a price we cannot source. Where no public data exists, the result says <em>Estimated</em> and links to the operator so you can check the real fare.</div>
+      </div>
+    </main>
+    <!--@footer-->
+    <script type="module" src="/src/pages/static.js"></script>
+  </body>
+</html>
