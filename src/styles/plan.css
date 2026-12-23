@@ -92,6 +92,7 @@
 .legs { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 .legs th { text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding: 0 8px 8px; }
 .legs td { padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.legs th, .legs td:not(:nth-child(4)) { white-space: nowrap; }
 .legs tr[data-leg] { cursor: pointer; }
 .legs tr[data-leg]:hover td { background: rgb(255 255 255 / 0.05); }
 .legs tr.on td { background: rgb(123 77 255 / 0.22); }
@@ -129,4 +130,10 @@
 .tw-pin.from { background: #34d399; box-shadow: 0 0 0 6px rgb(52 211 153 / 0.3), 0 4px 14px rgb(0 0 0 / 0.5); }
 .tw-pin.to { background: #7b4dff; }
 .tw-pin.hub { width: 12px; height: 12px; border-width: 2px; background: #fbbf24; box-shadow: 0 0 0 4px rgb(251 191 36 / 0.25); }
+/* Leaflet layer switcher in the site theme */
+.leaflet-control-layers { background: #1d2b36; color: var(--ink); border: 1px solid rgb(255 255 255 / 0.2); border-radius: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); }
+.leaflet-control-layers-toggle { background-color: #1d2b36; border-radius: 12px; }
+.leaflet-control-layers-expanded { padding: 8px 12px; }
+.leaflet-bar a { background: #1d2b36; color: var(--ink); border-bottom-color: rgb(255 255 255 / 0.15); }
+.leaflet-bar a:hover { background: #2a3d4b; }
 @media print { .site-header, .plan-hero, .filters, .map-col, .site-footer { display: none; } .results-grid { display: block; } }
