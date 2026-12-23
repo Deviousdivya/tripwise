@@ -5,7 +5,7 @@ const isoDate = (d) => {
 
 const city = (place) => place.label.split(',')[0].trim();
 
-const GMAPS_MODE = { walk: 'walking', cycle: 'bicycling', bike: 'two-wheeler', car: 'driving', cab: 'driving', bus: 'transit' };
+const GMAPS_MODE = { cab: 'driving', bus: 'driving' };
 
 /** Outbound link to check live availability on the operator or platform. */
 export function bookingLink(option, from, to) {
@@ -15,14 +15,15 @@ export function bookingLink(option, from, to) {
     const q = `Flights from ${city(from)} to ${city(to)} on ${date}`;
     return { label: 'Check live fares on Google Flights', url: `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}` };
   }
-  if (id.startsWith('train')) {
+  if (id === 'train') {
     return { label: 'Check trains on IRCTC', url: 'https://www.irctc.co.in/nget/train-search' };
   }
   if (id === 'bus') {
-    return { label: 'Search buses on redBus', url: 'https://www.redbus.in/' };
+    const slug = (p) => city(p).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return { label: 'Search buses on redBus', url: `https://www.redbus.in/bus-tickets/${slug(from)}-to-${slug(to)}` };
   }
   const url =
     'https://www.google.com/maps/dir/?api=1' +
     `&origin=${from.lat},${from.lon}&destination=${to.lat},${to.lon}&travelmode=${GMAPS_MODE[id] ?? 'driving'}`;
-  return { label: 'Open in Google Maps', url };
+  return { label: 'Open route in Google Maps', url };
 }
