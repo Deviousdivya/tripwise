@@ -2,10 +2,19 @@ import { CITIES, POPULAR_ROUTES, routeSlug, placeOf } from '../src/data/routes.j
 import { planJourney } from '../src/lib/planner.js';
 import { rankOptions } from '../src/lib/ranking.js';
 import { haversineKm } from '../src/utils/geo.js';
+import { createTrainIndex, searchTrains } from '../src/lib/trains-search.js';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { formatCo2, formatDistance, formatDuration, formatMoney } from '../src/utils/format.js';
 
 export const SITE_URL = process.env.SITE_URL || 'https://tripwise-sigma-ruby.vercel.app';
 const ROAD_FACTOR = 1.25;
+
+let trainIndex;
+function trainsBetween(a, b) {
+  trainIndex ??= createTrainIndex(JSON.parse(gunzipSync(readFileSync(new URL('../data/trains.json.gz', import.meta.url))).toString('utf8')));
+  return searchTrains(trainIndex, a, b);
+}
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -16,11 +25,11 @@ export function summariseRoute(aKey, bKey) {
   const straightKm = haversineKm(a, b);
   const roadKm = straightKm * ROAD_FACTOR;
   const when = new Date(2026, 0, 5, 8, 0); // a Monday morning; only used to build departures
-  const { options } = planJourney({ straightKm, roadKm, pax: 1, when, anchor: 'depart' });
+  const { options } = planJourney({ from: a, to: b, straightKm, roadKm, pax: 1, when, trains: trainsBetween(a, b) });
   const ranked = rankOptions(options, 'balanced').map((o) => ({
     id: o.mode.id,
     label: o.mode.label,
-    minutes: Math.round(o.moveMin + o.mode.overheadMin),
+    minutes: Math.round(o.mode.schedule.type === 'real' ? o.leg.totalMin - o.leg.waitMin : o.moveMin + (o.mode.overheadMin ?? 0)),
     low: Math.round(o.costLow),
     high: Math.round(o.costHigh),
     co2: o.co2Person,
