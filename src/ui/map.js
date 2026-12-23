@@ -4,39 +4,72 @@ import 'leaflet/dist/leaflet.css';
 let map;
 let layer;
 
+const TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
 export function initMap(el) {
-  map = L.map(el, { zoomControl: true, scrollWheelZoom: true }).setView([22.5, 79], 4);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  map = L.map(el, { zoomControl: false, scrollWheelZoom: true, worldCopyJump: true }).setView([22.5, 79], 4);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  L.tileLayer(TILES, { subdomains: 'abcd', maxZoom: 19, attribution: ATTRIBUTION, detectRetina: true }).addTo(map);
   layer = L.layerGroup().addTo(map);
   return map;
 }
 
-const pin = (latlng, color, label) =>
-  L.circleMarker(latlng, { radius: 9, color: '#fff', weight: 3, fillColor: color, fillOpacity: 1 })
-    .bindTooltip(label, { direction: 'top' });
+const pin = (latlng, kind, label) =>
+  L.marker(latlng, {
+    icon: L.divIcon({ className: '', html: `<div class="tw-pin ${kind}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }),
+    keyboard: false,
+  }).bindTooltip(label, { direction: 'top', offset: [0, -10], className: 'tw-tip' });
+
+/** Great-circle-looking curve between two points, for flights. */
+export function arcPath(a, b, steps = 48) {
+  const [lat1, lon1, lat2, lon2] = [a.lat, a.lon, b.lat, b.lon];
+  const midLat = (lat1 + lat2) / 2;
+  const midLon = (lon1 + lon2) / 2;
+  const dLat = lat2 - lat1;
+  const dLon = lon2 - lon1;
+  const bend = 0.18;
+  const cLat = midLat + dLon * bend;
+  const cLon = midLon - dLat * bend;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const u = 1 - t;
+    return [u * u * lat1 + 2 * u * t * cLat + t * t * lat2, u * u * lon1 + 2 * u * t * cLon + t * t * lon2];
+  });
+}
 
 /**
- * Draw endpoints, optional faint alternatives and the selected path.
- * `dashed` is used for flights (straight great-circle-ish line).
+ * Draw the selected option: a glowing route line, endpoint pins, optional hub
+ * pins (stations or airports) with the access legs to them, and faint alternatives.
  */
-export function drawJourney({ from, to, path, alternatives = [], dashed = false, color = '#0f766e' }) {
+export function drawJourney({ from, to, path, alternatives = [], dashed = false, hubs = [] }) {
   layer.clearLayers();
-  for (const alt of alternatives) {
-    L.polyline(alt, { color: '#94a3b8', weight: 5, opacity: 0.7 }).addTo(layer);
-  }
-  const line = L.polyline(path ?? [[from.lat, from.lon], [to.lat, to.lon]], {
-    color,
-    weight: 6,
-    opacity: 0.9,
-    dashArray: dashed ? '2 12' : null,
+  for (const alt of alternatives) L.polyline(alt, { color: '#8aa0a8', weight: 4, opacity: 0.45 }).addTo(layer);
+
+  const line = path ?? [[from.lat, from.lon], [to.lat, to.lon]];
+  L.polyline(line, { color: '#7b4dff', weight: 14, opacity: 0.22, lineCap: 'round' }).addTo(layer);
+  const main = L.polyline(line, {
+    color: '#b9a4ff',
+    weight: 4.5,
+    opacity: 1,
+    dashArray: dashed ? '2 10' : null,
     lineCap: 'round',
+    lineJoin: 'round',
   }).addTo(layer);
-  pin([from.lat, from.lon], '#16a34a', from.label).addTo(layer);
-  pin([to.lat, to.lon], '#dc2626', to.label).addTo(layer);
-  map.fitBounds(line.getBounds().pad(0.15), { maxZoom: 14 });
+
+  for (const h of hubs) {
+    const near = h.near === 'from' ? from : to;
+    L.polyline([[near.lat, near.lon], [h.lat, h.lon]], { color: '#fbbf24', weight: 2, opacity: 0.7, dashArray: '3 7' }).addTo(layer);
+    pin([h.lat, h.lon], 'hub', h.label).addTo(layer);
+  }
+  pin([from.lat, from.lon], 'from', from.label).addTo(layer);
+  pin([to.lat, to.lon], 'to', to.label).addTo(layer);
+
+  const bounds = L.latLngBounds(line).extend([from.lat, from.lon]).extend([to.lat, to.lon]);
+  for (const h of hubs) bounds.extend([h.lat, h.lon]);
+  map.fitBounds(bounds.pad(0.18), { maxZoom: 13 });
+  return main;
 }
 
 export function resizeMap() {
