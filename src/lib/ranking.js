@@ -10,7 +10,7 @@ const metrics = {
   cost: (o) => o.costPerPerson,
   time: (o) => o.leg.totalMin,
   co2: (o) => o.co2Person,
-  comfort: (o) => 5 - o.mode.comfort,
+  comfort: (o) => 5 - o.comfort,
 };
 
 function normaliser(values) {
