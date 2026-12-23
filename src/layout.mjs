@@ -35,9 +35,44 @@ export function footer() {
 </footer>`;
 }
 
+export function searchForm() {
+  return `<form id="trip-form" class="search" autocomplete="off" novalidate aria-label="Search your journey">
+  <div class="s-field s-from">
+    <label for="from">From</label>
+    <div class="inp"><span data-icon="pin"></span><input id="from" type="text" placeholder="City, address or landmark" role="combobox" aria-expanded="false" aria-controls="from-list" required /></div>
+    <ul id="from-list" class="suggest" role="listbox" hidden></ul>
+  </div>
+  <button type="button" id="swap" class="swap" aria-label="Swap origin and destination" title="Swap"><span data-icon="swap"></span></button>
+  <div class="s-field s-to">
+    <label for="to">To</label>
+    <div class="inp"><span data-icon="navigate"></span><input id="to" type="text" placeholder="City, address or landmark" role="combobox" aria-expanded="false" aria-controls="to-list" required /></div>
+    <ul id="to-list" class="suggest" role="listbox" hidden></ul>
+  </div>
+  <div class="s-field s-date">
+    <label for="date">Date</label>
+    <div class="inp"><span data-icon="calendar"></span><input id="date" type="date" required /></div>
+  </div>
+  <div class="s-field s-time">
+    <label for="time">Leave at</label>
+    <div class="inp"><span data-icon="clock"></span><input id="time" type="time" required /></div>
+  </div>
+  <div class="s-field s-pax">
+    <label id="pax-label">Travellers</label>
+    <div class="stepper" role="group" aria-labelledby="pax-label">
+      <button type="button" id="pax-minus" aria-label="Fewer travellers"><span data-icon="minus" data-size="16"></span></button>
+      <output id="pax-out" aria-live="polite">1</output>
+      <button type="button" id="pax-plus" aria-label="More travellers"><span data-icon="plus" data-size="16"></span></button>
+    </div>
+    <input id="pax" type="hidden" value="1" />
+  </div>
+  <button type="submit" id="go" class="btn btn-primary"><span data-icon="search"></span><span>Search</span></button>
+</form>`;
+}
+
 /** Replace `<!--@header page-->` and `<!--@footer-->` placeholders in an HTML document. */
 export function applyLayout(html) {
   return html
     .replace(/<!--@header\s*([a-z]*)\s*-->/g, (_, page) => header(page))
+    .replace(/<!--@search-->/g, searchForm())
     .replace(/<!--@footer-->/g, footer());
 }
