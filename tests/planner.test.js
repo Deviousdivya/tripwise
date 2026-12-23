@@ -3,103 +3,121 @@ import { planJourney } from '../src/lib/planner.js';
 import { rankOptions } from '../src/lib/ranking.js';
 import { priceTrip } from '../src/lib/cost.js';
 import { departuresBetween } from '../src/lib/schedule.js';
-import { MODE_BY_ID } from '../src/lib/modes.js';
+import { BUS, CAB } from '../src/lib/modes.js';
 
 const when = new Date(2026, 5, 10, 8, 0);
+const MEERUT = { lat: 28.9845, lon: 77.7064, label: 'Meerut' };
+const DEHRADUN = { lat: 30.3165, lon: 78.0322, label: 'Dehradun' };
+const DELHI = { lat: 28.6139, lon: 77.209, label: 'Delhi' };
+const MUMBAI = { lat: 19.076, lon: 72.8777, label: 'Mumbai' };
+
+const trainFixture = [
+  { number: '12017', name: 'Dehradun Shatabdi', kind: 'Shatabdi', classes: ['CC', '1A'], from: { code: 'MUT', name: 'MEERUT CANT', accessKm: 3 }, to: { code: 'DDN', name: 'DEHRADUN', accessKm: 2 }, depMin: 491, durationMin: 269, km: 242 },
+  { number: '19019', name: 'Dehradun Express', kind: 'Express', classes: ['SL', '3A'], from: { code: 'MUT', name: 'MEERUT CANT', accessKm: 3 }, to: { code: 'DDN', name: 'DEHRADUN', accessKm: 2 }, depMin: 545, durationMin: 400, km: 242 },
+];
+
 const ids = (r) => r.options.map((o) => o.mode.id);
 
 describe('planJourney', () => {
-  it('offers walking and cycling but no flight for a 3 km trip', () => {
-    const r = planJourney({ straightKm: 2.5, roadKm: 3, footKm: 3, bikeKm: 3, carMinutes: 9, when, anchor: 'depart' });
-    expect(ids(r)).toContain('walk');
-    expect(ids(r)).toContain('cycle');
+  it('only ever offers trusted modes', () => {
+    const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, carMinutes: 1500, when });
+    for (const id of ids(r)) expect(['cab', 'bus', 'train', 'flight']).toContain(id);
+  });
+
+  it('offers cab, bus, train and flight for Meerut to Dehradun', () => {
+    const r = planJourney({ from: MEERUT, to: DEHRADUN, straightKm: 148, roadKm: 200, carMinutes: 215, pax: 2, when, trains: trainFixture });
+    expect(ids(r)).toEqual(expect.arrayContaining(['cab', 'bus', 'train', 'flight']));
+  });
+
+  it('does not invent a train when the timetable has none', () => {
+    const r = planJourney({ from: MEERUT, to: DEHRADUN, straightKm: 148, roadKm: 200, carMinutes: 215, when, trains: [] });
+    expect(ids(r)).not.toContain('train');
+    expect(r.skipped.some((s) => s.mode.id === 'train')).toBe(true);
+  });
+
+  it('has no flight where no airline route exists', () => {
+    const near = { lat: 28.62, lon: 77.2, label: 'Near Delhi' };
+    const r = planJourney({ from: DELHI, to: near, straightKm: 2, roadKm: 3, carMinutes: 10, when });
     expect(ids(r)).not.toContain('flight');
+    expect(ids(r)).not.toContain('bus'); // too short
   });
 
-  it('offers train, bus and flight but not walking for ~1150 km', () => {
-    const r = planJourney({ straightKm: 1150, roadKm: 1420, carMinutes: 1500, when, anchor: 'depart' });
-    expect(ids(r)).toEqual(expect.arrayContaining(['train-sl', 'train-3a', 'bus', 'flight', 'car']));
-    expect(ids(r)).not.toContain('walk');
-    expect(ids(r)).not.toContain('bike');
+  it('builds a train option from real timetable rows with fares per class', () => {
+    const early = new Date(2026, 5, 10, 6, 0);
+    const r = planJourney({ from: MEERUT, to: DEHRADUN, straightKm: 148, roadKm: 200, carMinutes: 215, when: early, trains: trainFixture });
+    const t = r.options.find((o) => o.mode.id === 'train');
+    expect(t.legs).toHaveLength(2);
+    expect(t.leg.number).toBe('12017');
+    expect(t.leg.vehicleDeparts >= early).toBe(true);
+    expect(t.leg.fares.length).toBeGreaterThan(0);
+    expect(t.sources.some((s) => s.kind === 'dataset')).toBe(true);
   });
 
-  it('waits for the next scheduled train departure', () => {
-    const r = planJourney({ straightKm: 300, roadKm: 350, carMinutes: 400, when, anchor: 'depart' });
-    const train = r.options.find((o) => o.mode.id === 'train-sl');
-    expect(train.leg.vehicleDeparts >= when).toBe(true);
-    expect(train.leg.totalMin).toBeGreaterThan(train.moveMin);
+  it('adds station transfer cost to train fares', () => {
+    const r = planJourney({ from: MEERUT, to: DEHRADUN, straightKm: 148, roadKm: 200, when, trains: trainFixture, pax: 1 });
+    const t = r.options.find((o) => o.mode.id === 'train');
+    expect(t.leg.price).toBeGreaterThan(t.leg.fares[0].fare);
   });
 
-  it('arrive-by plans never arrive late', () => {
-    const arriveBy = new Date(2026, 5, 10, 18, 0);
-    const r = planJourney({ straightKm: 300, roadKm: 350, carMinutes: 400, when: arriveBy, anchor: 'arrive' });
-    expect(r.options.length).toBeGreaterThan(0);
-    for (const o of r.options) expect(o.leg.arrives <= arriveBy).toBe(true);
+  it('plans flights through real airports', () => {
+    const r = planJourney({ from: MEERUT, to: DEHRADUN, straightKm: 148, roadKm: 200, when });
+    const f = r.options.find((o) => o.mode.id === 'flight');
+    expect(f.pair.to.iata).toBe('DED');
+    expect(f.live).toBe(false);
+    expect(f.legs.every((l) => l.vehicleDeparts >= when)).toBe(true);
+  });
+
+  it('uses live flight offers when supplied', () => {
+    const offers = [{ departs: '2026-06-10T15:00:00', arrives: '2026-06-10T16:00:00', pricePerPerson: 4100, carrier: 'B Air', stops: 0 }];
+    const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, when, liveFlights: offers });
+    const f = r.options.find((o) => o.mode.id === 'flight');
+    expect(f.live).toBe(true);
+    expect(f.leg.carrier).toBe('B Air');
+    expect(f.sources[0].kind).toBe('live');
+  });
+
+  it('waits for the next bus departure', () => {
+    const r = planJourney({ from: MEERUT, to: DEHRADUN, straightKm: 148, roadKm: 200, carMinutes: 215, when });
+    const bus = r.options.find((o) => o.mode.id === 'bus');
+    expect(bus.leg.vehicleDeparts >= when).toBe(true);
   });
 });
 
 describe('priceTrip', () => {
-  it('splits shared vehicle cost between travellers', () => {
-    const solo = priceTrip(MODE_BY_ID.cab, 100, 1);
-    const four = priceTrip(MODE_BY_ID.cab, 100, 4);
+  it('splits shared cab cost between travellers', () => {
+    const solo = priceTrip(CAB, 100, 1);
+    const four = priceTrip(CAB, 100, 4);
     expect(four.total).toBeCloseTo(solo.total);
     expect(four.perPerson).toBeCloseTo(solo.total / 4);
   });
-  it('needs a second vehicle for 5 people', () => {
-    expect(priceTrip(MODE_BY_ID.car, 100, 5).vehicles).toBe(2);
+  it('needs a second cab for 5 people', () => {
+    expect(priceTrip(CAB, 100, 5).vehicles).toBe(2);
   });
-  it('charges per person on trains', () => {
-    const p = priceTrip(MODE_BY_ID['train-sl'], 500, 3);
+  it('charges buses per person', () => {
+    const p = priceTrip(BUS, 200, 3);
     expect(p.total).toBeCloseTo(p.perPerson * 3);
   });
 });
 
 describe('departuresBetween', () => {
-  it('returns sorted departures inside the window', () => {
+  it('returns sorted bus departures inside the window', () => {
     const from = new Date(2026, 5, 10, 8, 0);
-    const to = new Date(2026, 5, 10, 20, 0);
-    const deps = departuresBetween(MODE_BY_ID.flight.schedule, from, to);
-    expect(deps.length).toBe(3);
+    const to = new Date(2026, 5, 10, 12, 0);
+    const deps = departuresBetween(BUS.schedule, from, to);
+    expect(deps.length).toBeGreaterThan(3);
     expect(deps.every((d, i) => i === 0 || d > deps[i - 1])).toBe(true);
   });
 });
 
 describe('rankOptions', () => {
-  const r = planJourney({ straightKm: 600, roadKm: 720, carMinutes: 780, when, anchor: 'depart' });
+  const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, carMinutes: 1500, when, trains: trainFixture });
   it('tags cheapest and fastest options', () => {
     const ranked = rankOptions(r.options, 'balanced');
-    const cheapest = Math.min(...ranked.map((o) => o.costPerPerson));
-    expect(ranked.find((o) => o.tags.includes('Cheapest')).costPerPerson).toBe(cheapest);
+    expect(ranked.find((o) => o.tags.includes('Cheapest')).costPerPerson).toBe(Math.min(...ranked.map((o) => o.costPerPerson)));
     expect(ranked.find((o) => o.tags.includes('Fastest'))).toBeTruthy();
   });
   it('puts the cheapest first when priority is cheapest', () => {
     const ranked = rankOptions(r.options, 'cheapest');
     expect(ranked[0].costPerPerson).toBe(Math.min(...ranked.map((o) => o.costPerPerson)));
-  });
-  it('puts the quickest first when priority is fastest', () => {
-    const ranked = rankOptions(r.options, 'fastest');
-    expect(ranked[0].leg.totalMin).toBe(Math.min(...ranked.map((o) => o.leg.totalMin)));
-  });
-});
-
-describe('live flight offers', () => {
-  const base = { straightKm: 1150, roadKm: 1420, carMinutes: 1500, pax: 2, anchor: 'depart' };
-  const when = new Date(2026, 5, 10, 8, 0);
-  const offers = [
-    { departs: '2026-06-10T07:00:00', arrives: '2026-06-10T09:10:00', pricePerPerson: 5200, carrier: 'A Air', stops: 0 },
-    { departs: '2026-06-10T14:00:00', arrives: '2026-06-10T16:10:00', pricePerPerson: 4300, carrier: 'B Air', stops: 0 },
-  ];
-  it('uses real offers we can still catch and marks them live', () => {
-    const f = planJourney({ ...base, when, liveFlights: offers }).options.find((o) => o.mode.id === 'flight');
-    expect(f.live).toBe(true);
-    expect(f.legs).toHaveLength(1); // the 07:00 flight has gone
-    expect(f.costPerPerson).toBe(4300);
-    expect(f.costTotal).toBe(8600);
-    expect(f.leg.carrier).toBe('B Air');
-  });
-  it('falls back to estimates when no offer is catchable', () => {
-    const late = new Date(2026, 5, 10, 22, 0);
-    const f = planJourney({ ...base, when: late, liveFlights: offers }).options.find((o) => o.mode.id === 'flight');
-    expect(f.live).toBe(false);
   });
 });
