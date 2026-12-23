@@ -4,14 +4,26 @@ import 'leaflet/dist/leaflet.css';
 let map;
 let layer;
 
-const TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+const ESRI_ATTR = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors';
+const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+/** Base maps: a dark canvas to match the theme, full street detail, and satellite imagery. */
+function baseLayers() {
+  const tile = (path, opts = {}) => L.tileLayer(`${ESRI}/${path}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: ESRI_ATTR, ...opts });
+  return {
+    Dark: L.layerGroup([tile('Canvas/World_Dark_Gray_Base'), tile('Canvas/World_Dark_Gray_Reference', { pane: 'shadowPane' })]),
+    Streets: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_ATTR }),
+    Satellite: L.layerGroup([tile('World_Imagery', { maxZoom: 17 }), tile('Reference/World_Boundaries_and_Places', { maxZoom: 17, pane: 'shadowPane' })]),
+  };
+}
 
 export function initMap(el) {
   map = L.map(el, { zoomControl: false, scrollWheelZoom: true, worldCopyJump: true }).setView([22.5, 79], 4);
+  const layers = baseLayers();
+  layers.Dark.addTo(map);
+  L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(map);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
-  L.tileLayer(TILES, { subdomains: 'abcd', maxZoom: 19, attribution: ATTRIBUTION, detectRetina: true }).addTo(map);
   layer = L.layerGroup().addTo(map);
   return map;
 }
