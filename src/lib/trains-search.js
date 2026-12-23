@@ -73,8 +73,8 @@ export function searchTrains(index, from, to) {
           name: train.name,
           kind: TYPE_LABEL[train.type] ?? 'Express',
           classes: train.c ? train.c.split(',') : [],
-          from: { code: o.code, name: o.name, accessKm: o.km },
-          to: { code: d.code, name: d.name, accessKm: d.km },
+          from: { code: o.code, name: o.name, accessKm: o.km, lat: o.lat, lon: o.lon },
+          to: { code: d.code, name: d.name, accessKm: d.km, lat: d.lat, lon: d.lon },
           depMin: dep % 1440, // minute of day at the origin station
           durationMin: arr - dep,
           km,
