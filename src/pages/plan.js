@@ -159,7 +159,7 @@ async function runSearch(input) {
   const [routes, trains, liveFlights] = await Promise.all([
     fetchAllRoutes(trip.from, trip.to),
     fetchTrains(trip.from, trip.to),
-    straightKm >= 150 ? fetchLiveFlights(trip.from, trip.to, when, trip.pax) : null,
+    straightKm >= 100 ? fetchLiveFlights(trip.from, trip.to, when, trip.pax) : null,
   ]);
   const car = routes.car?.[0];
 
