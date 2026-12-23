@@ -4,8 +4,14 @@ import { rankOptions } from '../src/lib/ranking.js';
 import { DEFAULT_FILTERS, applyFilters, filterBounds, hasActiveFilters, sortOptions } from '../src/lib/filters.js';
 
 const when = new Date(2026, 5, 10, 8, 0);
+const DELHI = { lat: 28.6139, lon: 77.209, label: 'Delhi' };
+const JAIPUR = { lat: 26.9124, lon: 75.7873, label: 'Jaipur' };
+const trains = [
+  { number: '12015', name: 'Ajmer Shatabdi', kind: 'Shatabdi', classes: ['CC'], from: { code: 'NDLS', name: 'NEW DELHI', accessKm: 3 }, to: { code: 'JP', name: 'JAIPUR', accessKm: 4 }, depMin: 365, durationMin: 265, km: 310 },
+  { number: '19666', name: 'Udaipur Express', kind: 'Express', classes: ['SL', '3A'], from: { code: 'DEE', name: 'DELHI', accessKm: 6 }, to: { code: 'JP', name: 'JAIPUR', accessKm: 4 }, depMin: 1260, durationMin: 330, km: 310 },
+];
 const ranked = rankOptions(
-  planJourney({ straightKm: 600, roadKm: 720, carMinutes: 780, pax: 2, when, anchor: 'depart' }).options,
+  planJourney({ from: DELHI, to: JAIPUR, straightKm: 235, roadKm: 280, carMinutes: 270, pax: 2, when, trains }).options,
 );
 
 describe('filters', () => {
@@ -14,17 +20,17 @@ describe('filters', () => {
     expect(hasActiveFilters(DEFAULT_FILTERS)).toBe(false);
   });
   it('filters by mode', () => {
-    const out = applyFilters(ranked, { ...DEFAULT_FILTERS, modes: ['flight', 'bus'] });
-    expect(out.map((o) => o.mode.id).sort()).toEqual(['bus', 'flight']);
+    const out = applyFilters(ranked, { ...DEFAULT_FILTERS, modes: ['train', 'bus'] });
+    expect(out.map((o) => o.mode.id).sort()).toEqual(['bus', 'train']);
   });
   it('filters by max price', () => {
-    const out = applyFilters(ranked, { ...DEFAULT_FILTERS, maxPrice: 700 });
+    const out = applyFilters(ranked, { ...DEFAULT_FILTERS, maxPrice: 1500 });
     expect(out.length).toBeGreaterThan(0);
-    expect(out.every((o) => o.costPerPerson <= 700)).toBe(true);
+    expect(out.every((o) => o.costPerPerson <= 1500)).toBe(true);
   });
   it('filters by minimum comfort', () => {
     const out = applyFilters(ranked, { ...DEFAULT_FILTERS, minComfort: 4 });
-    expect(out.every((o) => o.mode.comfort >= 4)).toBe(true);
+    expect(out.every((o) => o.comfort >= 4)).toBe(true);
   });
   it('filters by max duration', () => {
     const limit = 600;
