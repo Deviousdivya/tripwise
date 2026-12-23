@@ -1,138 +1,68 @@
-import { MODES } from './modes.js';
+import { ROAD_MODES, TRAIN, FLIGHT } from './modes.js';
 import { priceTrip, spreadFor } from './cost.js';
 import { departuresBetween } from './schedule.js';
+import { buildTrainOption } from './train-option.js';
+import { buildFlightOption, flightPairs } from './flights.js';
 import { addMinutes, isNightHour } from '../utils/time.js';
 
 const ROAD_FACTOR = 1.3; // straight line -> road fallback when routing is unavailable
 const SEARCH_AHEAD_H = 48;
 
-function pathKm(mode, d) {
-  if (mode.route === 'air') return d.straightKm * mode.circuity;
-  if (mode.route === 'foot') return d.footKm ?? d.straightKm * ROAD_FACTOR;
-  if (mode.route === 'bike') return d.bikeKm ?? d.straightKm * ROAD_FACTOR;
-  return (d.roadKm ?? d.straightKm * ROAD_FACTOR) * mode.circuity;
-}
+const roadSources = (mode, hasRoute) => [
+  hasRoute
+    ? { role: 'Distance & drive time', name: 'OpenStreetMap routing (OSRM, live)', kind: 'live' }
+    : { role: 'Distance', name: 'Straight-line estimate (routing unavailable)', kind: 'estimate' },
+  mode.id === 'cab'
+    ? { role: 'Fare', name: 'Typical outstation cab tariff per km', kind: 'estimate' }
+    : { role: 'Fare & timings', name: 'Typical AC bus tariff and service pattern', kind: 'estimate' },
+];
 
-function movingMinutes(mode, km, d) {
-  if (mode.speedFromCar && d.carMinutes) return d.carMinutes / mode.speedFromCar;
-  // No routing data: highways are much faster than city streets.
-  if (mode.speedFromCar) return (km / ((km > 60 ? 62 : 32) * mode.speedFromCar)) * 60;
-  return (km / mode.speedKmh) * 60;
-}
-
-function buildLeg(vehicleDeparts, pre, move, post) {
+function legFor(vehicleDeparts, pre, move, post, when) {
   const leaveAt = addMinutes(vehicleDeparts, -pre);
   const arrives = addMinutes(vehicleDeparts, move + post);
   return {
     leaveAt,
     vehicleDeparts,
     arrives,
-    waitMin: 0,
-    totalMin: pre + move + post,
+    waitMin: Math.max(0, Math.round((leaveAt - when) / 60000)),
+    totalMin: Math.round((arrives - leaveAt) / 60000),
     night: isNightHour(arrives),
   };
 }
 
-/** Candidate legs for one mode, or null when nothing fits. */
-function legsFor(mode, { when, anchor }, pre, move, post) {
-  if (mode.schedule.type === 'anytime') {
-    if (anchor === 'arrive') return [buildLeg(addMinutes(when, -(move + post)), pre, move, post)];
-    return [buildLeg(addMinutes(when, pre), pre, move, post)];
-  }
-  if (anchor === 'arrive') {
-    const latestDeparture = addMinutes(when, -(move + post));
-    const from = addMinutes(latestDeparture, -SEARCH_AHEAD_H * 60);
-    const deps = departuresBetween(mode.schedule, from, latestDeparture).slice(-3).reverse();
-    return deps.map((dep) => buildLeg(dep, pre, move, post));
-  }
+function roadLegs(mode, when, pre, move, post) {
   const ready = addMinutes(when, pre);
-  const deps = departuresBetween(mode.schedule, ready, addMinutes(ready, SEARCH_AHEAD_H * 60)).slice(0, 3);
-  return deps.map((dep) => {
-    const leg = buildLeg(dep, pre, move, post);
-    leg.waitMin = Math.round((dep - ready) / 60000);
-    leg.totalMin += leg.waitMin;
-    return leg;
-  });
-}
-
-/** Legs built from real flight offers (see api/flights.js) that we can still catch. */
-function liveFlightLegs(offers, when, pre, post) {
-  const ready = addMinutes(when, pre);
-  return offers
-    .map((o) => {
-      const dep = new Date(o.departs);
-      const arr = new Date(o.arrives);
-      return { o, dep, arr };
-    })
-    .filter(({ dep, arr }) => !Number.isNaN(dep) && !Number.isNaN(arr) && dep >= ready)
-    .sort((a, b) => a.dep - b.dep)
+  if (mode.schedule.type === 'anytime') return [legFor(ready, pre, move, post, when)];
+  return departuresBetween(mode.schedule, ready, addMinutes(ready, SEARCH_AHEAD_H * 60))
     .slice(0, 4)
-    .map(({ o, dep, arr }) => {
-      const arrives = addMinutes(arr, post);
-      const wait = Math.round((dep - ready) / 60000);
-      return {
-        leaveAt: addMinutes(dep, -pre),
-        vehicleDeparts: dep,
-        arrives,
-        waitMin: wait,
-        totalMin: Math.round((arrives - addMinutes(dep, -pre)) / 60000) + 0,
-        night: isNightHour(arrives),
-        price: o.pricePerPerson,
-        carrier: o.carrier,
-        stops: o.stops,
-      };
+    .map((dep) => {
+      const leg = legFor(dep, pre, move, post, when);
+      leg.totalMin = Math.round((leg.arrives - when) / 60000);
+      return leg;
     });
 }
 
-/**
- * Build every viable transport option for a journey.
- * d: { straightKm, roadKm?, carMinutes?, footKm?, bikeKm?, pax, when, anchor: 'depart'|'arrive' }
- */
-export function planJourney(d) {
-  const options = [];
-  const skipped = [];
-  const pax = Math.max(1, d.pax ?? 1);
+function roadOption(mode, d, pax) {
+  const km = (d.roadKm ?? d.straightKm * ROAD_FACTOR) * mode.circuity;
+  if (km < mode.minKm) return { skip: 'Too short a trip for this mode' };
+  if (km > mode.maxKm) return { skip: 'Too far for this mode' };
 
-  for (const mode of MODES) {
-    const km = pathKm(mode, d);
-    const gate = mode.route === 'air' ? d.straightKm : km;
-    if (gate < mode.minKm) {
-      skipped.push({ mode, reason: 'Too short a trip for this mode' });
-      continue;
-    }
-    if (gate > mode.maxKm) {
-      skipped.push({ mode, reason: 'Too far for this mode' });
-      continue;
-    }
-    const move = movingMinutes(mode, km, d);
-    const pre = Math.round(mode.overheadMin * 0.75);
-    const post = mode.overheadMin - pre;
-    let legs = legsFor(mode, d, pre, move, post);
-    let live = false;
-    if (mode.id === 'flight' && d.anchor !== 'arrive' && d.liveFlights?.length) {
-      const real = liveFlightLegs(d.liveFlights, d.when, pre, post);
-      if (real.length) {
-        legs = real;
-        live = true;
-      }
-    }
-    if (!legs.length) {
-      skipped.push({ mode, reason: 'No departure fits your time window' });
-      continue;
-    }
-    const price = priceTrip(mode, km, pax);
-    let [lo, hi] = spreadFor(mode.id);
-    if (live) {
-      const cheapest = Math.min(...legs.map((l) => l.price));
-      price.perPerson = cheapest;
-      price.total = cheapest * pax;
-      lo = hi = 1;
-    }
-    options.push({
+  let moving;
+  if (mode.speedFromCar) moving = d.carMinutes ? d.carMinutes / mode.speedFromCar : (km / (km > 60 ? 62 : 32)) * 60;
+  else moving = (km / mode.speedKmh) * 60;
+  const pre = Math.round(mode.overheadMin * 0.75);
+  const post = mode.overheadMin - pre;
+  const legs = roadLegs(mode, d.when, pre, moving, post);
+  if (!legs.length) return { skip: 'No departure fits your time window' };
+
+  const price = priceTrip(mode, km, pax);
+  const [lo, hi] = spreadFor(mode.id);
+  return {
+    option: {
       mode,
       km,
-      moveMin: move,
-      live,
+      moveMin: moving,
+      live: false,
       legs,
       leg: legs[0],
       pax,
@@ -142,7 +72,36 @@ export function planJourney(d) {
       costLow: price.perPerson * lo,
       costHigh: price.perPerson * hi,
       co2Person: price.co2Person,
-    });
+      comfort: mode.comfort,
+      sources: roadSources(mode, d.roadKm != null),
+    },
+  };
+}
+
+/**
+ * Build every viable option for a journey: cab and bus from the road route, trains from the real
+ * timetable, flights from real airline routes. Nothing is invented for a mode with no real service.
+ *
+ * d: { from, to, straightKm, roadKm?, carMinutes?, pax, when, trains?, liveFlights? }
+ */
+export function planJourney(d) {
+  const options = [];
+  const skipped = [];
+  const pax = Math.max(1, d.pax ?? 1);
+
+  for (const mode of ROAD_MODES) {
+    const r = roadOption(mode, d, pax);
+    if (r.option) options.push(r.option);
+    else skipped.push({ mode, reason: r.skip });
   }
+
+  const train = buildTrainOption(d.trains, d.when, pax);
+  if (train) options.push(train);
+  else skipped.push({ mode: TRAIN, reason: 'No direct train found between stations near these places' });
+
+  const flight = d.from && d.to ? buildFlightOption(d.from, d.to, d.when, pax, d.liveFlights) : null;
+  if (flight) options.push(flight);
+  else skipped.push({ mode: FLIGHT, reason: d.from && d.to && !flightPairs(d.from, d.to).length ? 'No scheduled airline route between airports near these places' : 'No flight fits your time window' });
+
   return { options, skipped };
 }
