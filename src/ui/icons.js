@@ -88,13 +88,8 @@ export function icon(name, { size = 20, cls = '' } = {}) {
 
 /** Map a transport mode id to its icon name. */
 export const MODE_ICON = {
-  walk: 'walk',
-  cycle: 'cycle',
-  bike: 'bike',
-  car: 'car',
   cab: 'cab',
   bus: 'bus',
-  'train-sl': 'train',
-  'train-3a': 'train',
+  train: 'train',
   flight: 'flight',
 };
