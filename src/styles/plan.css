@@ -93,6 +93,7 @@
 .legs th { text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding: 0 8px 8px; }
 .legs td { padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; }
 .legs th, .legs td:not(:nth-child(4)) { white-space: nowrap; }
+.legs td:nth-child(4) { min-width: 210px; }
 .legs tr[data-leg] { cursor: pointer; }
 .legs tr[data-leg]:hover td { background: rgb(255 255 255 / 0.05); }
 .legs tr.on td { background: rgb(123 77 255 / 0.22); }
