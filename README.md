@@ -4,57 +4,55 @@
 
 **Live:** https://tripwise-sigma-ruby.vercel.app
 
-Not sure how to get from A to B? TripWise compares **walking, cycling, two-wheeler, own car, cab, bus, train and flight** for any journey and shows the **time, cost, CO₂ and departure options** side by side, with the route on a map.
+Plan a journey between any two places in India and compare the **real, trusted ways to travel — cab, bus, train and flight** — by time, fare and CO₂, with the source of every number shown.
 
-## Features
+## Pages
 
-- Search with just **from, to, date, time and travellers**; everything else is a filter applied afterwards
-- Compares walking, cycling, two-wheeler, own car, cab, bus, train (Sleeper and 3AC) and flight
-- Post-search filters: transport mode, max price, max travel time, minimum comfort, avoid night arrivals
-- Sort by recommended, cheapest, fastest, greenest or most comfortable
-- Next departures for scheduled modes, group pricing, CO₂ per traveller
-- Nearest railway station and airport at both ends (OpenStreetMap)
-- Outbound links to IRCTC, redBus, Google Flights and Google Maps to confirm and book
-- SEO: semantic landing page, JSON-LD, sitemap and 12 pre-rendered popular-route pages
+| Page | Purpose |
+| --- | --- |
+| `/` | Home: hero, search, live sample trip cards |
+| `/plan/` | The planner: results, filters, sources used, map |
+| `/routes/` + 12 route pages | Pre-rendered popular routes (SEO) |
+| `/sources/` | Every data source, its status and its limits |
 
-## Data sources
+## Data: what is real and what is estimated
 
-| Concern | Source | Status |
+| Data | Source | Status |
 | --- | --- | --- |
+| Train numbers, stops, clock times, classes | Indian Railways timetable (DataMeet open dataset) via `api/trains.js` | **Dataset** (real timetable snapshot) |
+| Train fares | Calculated from class tariffs and distance | Estimated |
+| Cab and bus distance, time, route | OpenStreetMap routing (OSRM) | **Live** |
+| Cab and bus fares, bus timings | Typical per-km tariffs | Estimated |
+| Airports and airline routes | OpenFlights, major Indian carriers | **Dataset** (2017 snapshot) |
+| Flight times and fares | Amadeus Self-Service via `api/flights.js` | **Live** when keys are set, otherwise estimated |
 | Place search | Photon, Nominatim fallback | Live |
-| Road distance and driving time | routing.openstreetmap.de (OSRM) | Live |
-| Nearest stations and airports | Overpass API (OpenStreetMap) | Live |
-| Flight fares and times | Amadeus Self-Service via `api/flights.js` | Live **when** `AMADEUS_CLIENT_ID` / `AMADEUS_CLIENT_SECRET` are set, otherwise estimated |
-| Train and bus fares and timetables | Local model in `src/lib/modes.js` | Estimated (India has no open public API for these) |
+| Maps | Esri dark, satellite and OpenStreetMap layers | Live |
 
-Every result is labelled **Live** or **Estimated**. Confirm with the operator before booking.
+There is no open public API for Indian train or bus fares, so those stay labelled *Estimated* and link out to IRCTC and redBus. To get live flight fares, create a free Amadeus Self-Service key and set `AMADEUS_CLIENT_ID` and `AMADEUS_CLIENT_SECRET` (see `.env.example`).
 
 ## Develop
 
 ```bash
 npm install
-npm run dev     # http://localhost:5173
+npm run dev     # http://localhost:5173, also serves /api/* locally
 npm test        # unit tests (vitest)
-npm run build   # production build in dist/
+npm run build   # production build + static route pages in dist/
 ```
 
-To adjust prices, speeds, distance limits or typical timetables, edit the mode catalogue in `src/lib/modes.js`; the planner, ranking and UI pick the changes up automatically.
+Refresh the datasets (rarely needed) with `RAW_DIR=<folder> node scripts/build-data.mjs`; the script lists the files to download first.
 
-## Project layout
+## Layout
 
 ```
-src/
-  lib/       planner, pricing, schedules, ranking, share links, storage
-  services/  geocoding and routing clients
-  ui/        autocomplete, map, result cards, comparison table
-  utils/     formatting, time, geo and DOM helpers
-tests/       vitest unit tests
+api/        serverless functions: trains (real timetable), flights (live offers)
+data/       compact train timetable index
+scripts/    dataset build, static route-page generator
+src/lib/    planner, trains search, flights, fares, ranking, filters
+src/ui/     search form, result cards, filters, map
+src/pages/  entry scripts per page
+src/styles/ dark green and purple theme
 ```
-
-## Deploy
-
-Pushed to GitHub and deployed on Vercel as a static Vite site (`vercel.json`).
 
 ## License
 
-MIT
+MIT. Data: DataMeet (open data), OpenFlights (ODbL), © OpenStreetMap contributors.
