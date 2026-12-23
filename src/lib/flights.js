@@ -6,7 +6,7 @@ import { addMinutes, atMinutesOfDay, isNightHour } from '../utils/time.js';
 
 const NEAR_KM = 220;
 const MIN_FLIGHT_KM = 120;
-const MIN_TRIP_KM = 150;
+const MIN_TRIP_KM = 100;
 const ACCESS_KMH = 40; // road speed to and from the airport
 const CHECKIN_MIN = 100; // arrive at the airport before departure
 const DEPLANE_MIN = 30;
