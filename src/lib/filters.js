@@ -7,7 +7,7 @@ export const SORTS = {
   cheapest: { label: 'Cheapest', key: (o) => o.costPerPerson },
   fastest: { label: 'Fastest', key: (o) => o.leg.totalMin },
   greenest: { label: 'Greenest', key: (o) => o.co2Person },
-  comfort: { label: 'Most comfortable', key: (o) => -o.mode.comfort * 1000 + o.leg.totalMin / 100 },
+  comfort: { label: 'Most comfortable', key: (o) => -o.comfort * 1000 + o.leg.totalMin / 100 },
 };
 
 export const DEFAULT_FILTERS = {
@@ -38,7 +38,7 @@ export function applyFilters(options, f) {
     .filter((o) => !modes.size || modes.has(o.mode.id))
     .filter((o) => o.costPerPerson <= f.maxPrice)
     .filter((o) => o.leg.totalMin <= f.maxMinutes)
-    .filter((o) => o.mode.comfort >= f.minComfort)
+    .filter((o) => o.comfort >= f.minComfort)
     .filter((o) => !f.avoidNight || !o.leg.night);
 }
 
