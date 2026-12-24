@@ -15,7 +15,7 @@ function subtitle(o) {
       return `${l.number} ${l.title} · ${l.fromStation.code} → ${l.toStation.code}`;
     case 'metro':
     case 'rrts':
-      return `${l.title} · ${l.fromStation.name} → ${l.toStation.name}`;
+      return `${l.system} · ${l.fromStation.name} → ${l.toStation.name}`;
     case 'flight':
       return `${l.carrier}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'} · ${l.title}`;
     case 'cab':
@@ -48,7 +48,7 @@ function legRow(o, l, i) {
     : '';
   let name;
   if (o.mode.id === 'train') name = `<span class="nm">${esc(l.number)} ${esc(l.title)}<small>${esc(l.kind)} · ${esc(l.fromStation.name)} → ${esc(l.toStation.name)}</small>${classes}</span>`;
-  else if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.fromStation.name)} → ${esc(l.toStation.name)} · ${l.stopsCount} stops</small></span>`;
+  else if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.system)} · ${l.stopsCount} stops</small></span>`;
   else if (o.mode.id === 'flight') name = `<span class="nm">${esc(l.carrier)}<small>${esc(l.title)}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'}</small></span>`;
   else name = `<span class="nm">${esc(o.mode.label)}<small>${o.mode.id === 'cab' ? 'Leaves when you do' : 'Typical departure'}</small></span>`;
   return `<tr data-leg="${i}" class="${l === o.leg ? 'on' : ''}" tabindex="0">
