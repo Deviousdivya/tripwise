@@ -15,6 +15,15 @@ export function bookingLink(option, from, to) {
     const q = `Flights from ${city(from)} to ${city(to)} on ${date}`;
     return { label: 'Check live fares on Google Flights', url: `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}` };
   }
+  if (id === 'metro' || id === 'rrts') {
+    const rrts = id === 'rrts';
+    return {
+      label: rrts ? 'Plan on the Namo Bharat site' : 'See the metro route in Google Maps',
+      url: rrts
+        ? 'https://www.ncrtc.in/'
+        : `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lon}&destination=${to.lat},${to.lon}&travelmode=transit`,
+    };
+  }
   if (id === 'train') {
     return { label: 'Check trains on IRCTC', url: 'https://www.irctc.co.in/nget/train-search' };
   }
