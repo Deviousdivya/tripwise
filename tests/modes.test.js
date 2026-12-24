@@ -5,7 +5,7 @@ import { estimateFare, fareTable } from '../src/lib/train-fare.js';
 
 describe('mode catalogue', () => {
   it('contains only trusted modes with unique ids', () => {
-    expect(MODES.map((m) => m.id).sort()).toEqual(['bus', 'cab', 'flight', 'train']);
+    expect(MODES.map((m) => m.id).sort()).toEqual(['bus', 'cab', 'flight', 'metro', 'rrts', 'train']);
   });
   it('generates interval timetables inside their window', () => {
     const bus = MODES.find((m) => m.id === 'bus');
