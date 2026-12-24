@@ -12,6 +12,10 @@ const TYPE_LABEL = {
   Mail: 'Mail',
   Klkt: 'Express',
   Del: 'Special',
+  Pass: 'Passenger',
+  MEMU: 'MEMU local',
+  DEMU: 'DEMU local',
+  EMU: 'EMU local',
 };
 
 const NEAR_KM = 45;
