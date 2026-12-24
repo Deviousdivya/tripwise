@@ -56,7 +56,9 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
   const cheapest = [...s.options].sort((x, y) => x.low - y.low)[0];
   const fastest = [...s.options].sort((x, y) => x.minutes - y.minutes)[0];
   const best = s.options.find((o) => o.tags.includes('Best pick')) ?? s.options[0];
-  const title = `${A.name} to ${B.name}: Train, Bus, Flight & Cab – Time and Fare | TripWise`;
+  const LABEL = { rrts: 'RRTS', metro: 'Metro', train: 'Train', bus: 'Bus', flight: 'Flight', cab: 'Cab' };
+  const present = ['rrts', 'metro', 'train', 'bus', 'flight', 'cab'].filter((id) => s.options.some((o) => o.id === id)).map((id) => LABEL[id]);
+  const title = `${A.name} to ${B.name}: ${present.slice(0, -1).join(', ')} & ${present.at(-1)} – Time and Fare | TripWise`;
   const description = `Compare ways to travel from ${A.name} to ${B.name} (about ${Math.round(s.roadKm)} km by road). Cheapest: ${cheapest.label} from ${formatMoney(cheapest.low)}; fastest: ${fastest.label} in about ${formatDuration(fastest.minutes)}.`;
 
   const faqs = [
