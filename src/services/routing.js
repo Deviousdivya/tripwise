@@ -5,7 +5,7 @@ const PROFILES = { car: 'routed-car', bike: 'routed-bike', foot: 'routed-foot' }
  * Fetch routes for one profile. Returns null if the service is unreachable
  * or finds no route, so callers can fall back to straight-line estimates.
  */
-export async function fetchRoutes(profile, from, to, { alternatives = false, timeoutMs = 9000 } = {}) {
+export async function fetchRoutes(profile, from, to, { alternatives = false, timeoutMs = 6000 } = {}) {
   const coords = `${from.lon},${from.lat};${to.lon},${to.lat}`;
   const url =
     `${BASE}/${PROFILES[profile]}/route/v1/driving/${coords}` +

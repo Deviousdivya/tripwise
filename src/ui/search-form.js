@@ -2,6 +2,7 @@ import { $ } from '../utils/dom.js';
 import { addMinutes, toLocalInputValue } from '../utils/time.js';
 import { reversePlace } from '../services/geocode.js';
 import { createAutocomplete } from './autocomplete.js';
+import { prefetchTrip, warmTrains } from '../lib/prefetch.js';
 import { icon } from './icons.js';
 
 const MAX_PAX = 12;
@@ -33,8 +34,11 @@ export function initSearchForm({ onSubmit, setStatus }) {
   const paxOut = $('#pax-out');
   const goBtn = $('#go');
 
-  const fromAC = createAutocomplete({ input: $('#from'), list: $('#from-list') });
-  const toAC = createAutocomplete({ input: $('#to'), list: $('#to-list') });
+  // As soon as both places are chosen, start the slow lookups so Search feels instant.
+  const prefetch = () => prefetchTrip(fromAC.get(), toAC.get());
+  const fromAC = createAutocomplete({ input: $('#from'), list: $('#from-list'), onChange: prefetch });
+  const toAC = createAutocomplete({ input: $('#to'), list: $('#to-list'), onChange: prefetch });
+  form.addEventListener('focusin', warmTrains, { once: true });
 
   const [d, t] = defaultDateTime();
   dateEl.value = d;
