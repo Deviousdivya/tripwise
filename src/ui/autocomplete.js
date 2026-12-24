@@ -3,6 +3,14 @@ import { loadPlaces, searchIndex, searchLocal } from '../lib/places.js';
 import { haversineKm } from '../utils/geo.js';
 import { esc } from '../utils/dom.js';
 
+/** Escape a suggestion and bold the part the user typed. */
+export function emphasise(label, typed) {
+  const q = typed.split(',')[0].trim();
+  const at = q ? label.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (at < 0) return esc(label);
+  return `${esc(label.slice(0, at))}<b>${esc(label.slice(at, at + q.length))}</b>${esc(label.slice(at + q.length))}`;
+}
+
 const REMOTE_DEBOUNCE_MS = 220;
 const MAX_ITEMS = 7;
 
@@ -56,7 +64,7 @@ export function createAutocomplete({ input, list, onChange }) {
   const render = () => {
     if (!items.length) return close();
     list.innerHTML = items
-      .map((p, i) => `<li role="option" data-i="${i}" class="${i === active ? 'active' : ''}">${esc(p.label)}</li>`)
+      .map((p, i) => `<li role="option" data-i="${i}" class="${i === active ? 'active' : ''}">${emphasise(p.label, input.value)}</li>`)
       .join('');
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
