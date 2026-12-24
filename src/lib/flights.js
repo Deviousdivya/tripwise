@@ -4,9 +4,11 @@ import { FLIGHT } from './modes.js';
 import { haversineKm } from '../utils/geo.js';
 import { addMinutes, atMinutesOfDay, isNightHour } from '../utils/time.js';
 
-const NEAR_KM = 220;
-const MIN_FLIGHT_KM = 120;
-const MIN_TRIP_KM = 100;
+/** A flight is only offered for a genuinely long trip with an airport close to both ends. */
+export const MIN_TRIP_KM = 250;
+export const AIRPORT_RADIUS_KM = 100;
+const NEAR_KM = AIRPORT_RADIUS_KM;
+const MIN_FLIGHT_KM = 150;
 const ACCESS_KMH = 40; // road speed to and from the airport
 const CHECKIN_MIN = 100; // arrive at the airport before departure
 const DEPLANE_MIN = 30;
