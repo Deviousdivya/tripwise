@@ -48,6 +48,7 @@ function legRow(o, l, i) {
     : '';
   let name;
   if (o.mode.id === 'train') name = `<span class="nm">${esc(l.number)} ${esc(l.title)}<small>${esc(l.kind)} · ${esc(l.fromStation.name)} → ${esc(l.toStation.name)}</small>${classes}</span>`;
+  else if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.fromStation.name)} → ${esc(l.toStation.name)} · ${l.stopsCount} stops</small></span>`;
   else if (o.mode.id === 'flight') name = `<span class="nm">${esc(l.carrier)}<small>${esc(l.title)}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'}</small></span>`;
   else name = `<span class="nm">${esc(o.mode.label)}<small>${o.mode.id === 'cab' ? 'Leaves when you do' : 'Typical departure'}</small></span>`;
   return `<tr data-leg="${i}" class="${l === o.leg ? 'on' : ''}" tabindex="0">
@@ -61,7 +62,7 @@ function legRow(o, l, i) {
 
 function details(o, ctx) {
   const book = bookingLink(o, ctx.trip.from, ctx.trip.to);
-  const showTable = o.legs.length > 1 || o.mode.id === 'train' || o.mode.id === 'flight';
+  const showTable = o.legs.length > 1 || ['train', 'flight', 'metro', 'rrts'].includes(o.mode.id);
   const table = showTable
     ? `<div class="legs-wrap"><table class="legs"><thead><tr><th>Departs</th><th>Arrives</th><th>Door to door</th><th>Service</th><th>Per person</th></tr></thead><tbody>${o.legs
         .map((l, i) => legRow(o, l, i))
@@ -70,6 +71,7 @@ function details(o, ctx) {
   const extras = [];
   if (o.vehicles > 1) extras.push(`Needs ${o.vehicles} vehicles for ${o.pax} people.`);
   if (o.mode.id === 'flight' && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person for airport transfers.`);
+  if ((o.mode.id === 'metro' || o.mode.id === 'rrts') && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person to reach the stations (${o.leg.accessIn.how === 'walk' ? 'walkable' : 'auto-rickshaw'} at the start).`);
   if (o.mode.id === 'train' && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person for station transfers.`);
   return `<div class="opt-details">
     ${table}
