@@ -13,6 +13,10 @@ export const CITIES = {
   chandigarh: { name: 'Chandigarh', state: 'Chandigarh', lat: 30.7333, lon: 76.7794 },
   lucknow: { name: 'Lucknow', state: 'Uttar Pradesh', lat: 26.8467, lon: 80.9462 },
   agra: { name: 'Agra', state: 'Uttar Pradesh', lat: 27.1767, lon: 78.0081 },
+  meerut: { name: 'Meerut', state: 'Uttar Pradesh', lat: 28.9845, lon: 77.7064 },
+  muradnagar: { name: 'Muradnagar', state: 'Uttar Pradesh', lat: 28.7807, lon: 77.4986 },
+  gurugram: { name: 'Gurugram', state: 'Haryana', lat: 28.4601, lon: 77.0263 },
+  dehradun: { name: 'Dehradun', state: 'Uttarakhand', lat: 30.3165, lon: 78.0322 },
   kochi: { name: 'Kochi', state: 'Kerala', lat: 9.9312, lon: 76.2673 },
 };
 
@@ -29,6 +33,10 @@ export const POPULAR_ROUTES = [
   ['bengaluru', 'hyderabad'],
   ['bengaluru', 'kochi'],
   ['kolkata', 'delhi'],
+  ['meerut', 'delhi'],
+  ['meerut', 'muradnagar'],
+  ['gurugram', 'delhi'],
+  ['meerut', 'dehradun'],
 ];
 
 export const routeSlug = (a, b) => `${a}-to-${b}`;
