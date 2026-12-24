@@ -5,6 +5,7 @@
  * catering charges are not included, so always confirm on IRCTC.
  */
 const CLASSES = {
+  '2S': { label: 'Second ordinary', perKm: 0.28, reservation: 0, superfast: 0, minFare: 10, comfort: 1, gst: 0 },
   SL: { label: 'Sleeper', perKm: 0.6, reservation: 20, superfast: 30, minFare: 135, comfort: 2, gst: 0 },
   '3A': { label: 'AC 3 Tier', perKm: 1.55, reservation: 40, superfast: 45, minFare: 340, comfort: 4, gst: 0.05 },
   '2A': { label: 'AC 2 Tier', perKm: 2.25, reservation: 50, superfast: 45, minFare: 490, comfort: 4, gst: 0.05 },
