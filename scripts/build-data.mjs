@@ -23,7 +23,9 @@ const read = (f) => readFileSync(join(RAW, f), 'utf8');
 const root = new URL('../', import.meta.url);
 
 // ---------------------------------------------------------------- trains
-const KEEP_TYPES = new Set(['SF', 'Exp', 'Mail', 'JShtb', 'GR', 'Raj', 'Shtb', 'SKr', 'Drnt', 'Klkt', 'Del']);
+// Local trains (Pass / MEMU / DEMU) are kept for short trips; they have one unreserved second-class fare.
+const LOCAL_TYPES = new Set(['Pass', 'MEMU', 'DEMU', 'EMU']);
+const KEEP_TYPES = new Set(['SF', 'Exp', 'Mail', 'JShtb', 'GR', 'Raj', 'Shtb', 'SKr', 'Drnt', 'Klkt', 'Del', ...LOCAL_TYPES]);
 const trains = JSON.parse(read('trains.json')).features.map((f) => f.properties).filter((p) => KEEP_TYPES.has(p.type));
 const stationFeatures = JSON.parse(read('stations.json')).features;
 const coords = new Map();
@@ -80,7 +82,7 @@ for (const t of trains) {
   });
   const flags = [t.sleeper && 'SL', t.third_ac && '3A', t.second_ac && '2A', t.first_ac && '1A', t.chair_car && 'CC', t.first_class && 'FC']
     .filter(Boolean)
-    .join(',');
+    .join(',') || (LOCAL_TYPES.has(t.type) ? '2S' : '');
   outTrains.push({ n: t.number, name: t.name, type: t.type, c: flags, s: stops });
 }
 
