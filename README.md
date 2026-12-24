@@ -4,7 +4,7 @@
 
 **Live:** https://tripwise-sigma-ruby.vercel.app
 
-Plan a journey between any two places in India and compare the **real, trusted ways to travel — cab, bus, train and flight** — by time, fare and CO₂, with the source of every number shown.
+Plan a journey between any two places in India and compare the **real, trusted ways to travel — cab, bus, metro, RRTS, train and flight** — by time, fare and CO₂, with the source of every number shown.
 
 ## Pages
 
@@ -20,6 +20,9 @@ Plan a journey between any two places in India and compare the **real, trusted w
 | Data | Source | Status |
 | --- | --- | --- |
 | Train numbers, stops, clock times, classes | Indian Railways timetable (DataMeet open dataset) via `api/trains.js` | **Dataset** (real timetable snapshot) |
+| Metro and RRTS lines and stations | OpenStreetMap rapid-transit data (73 lines, 943 stations incl. Delhi–Meerut RapidX) | **Dataset** (ODbL) |
+| Metro and RRTS fares, frequency | Delhi Metro slabs / typical per-km rates | Estimated |
+| Cities and towns for search | GeoNames, ~7,000 Indian places, offline index | **Dataset** (CC BY 4.0) |
 | Train fares | Calculated from class tariffs and distance | Estimated |
 | Cab and bus distance, time, route | OpenStreetMap routing (OSRM) | **Live** |
 | Cab and bus fares, bus timings | Typical per-km tariffs | Estimated |
@@ -27,6 +30,8 @@ Plan a journey between any two places in India and compare the **real, trusted w
 | Flight times and fares | Amadeus Self-Service via `api/flights.js` | **Live** when keys are set, otherwise estimated |
 | Place search | Photon, Nominatim fallback | Live |
 | Maps | Esri dark, satellite and OpenStreetMap layers | Live |
+
+Only relevant modes are shown: metro or RRTS appear when one line directly serves stations near both places; a flight appears only for trips of 250 km or more with an airport within 100 km of both ends and a real airline route; local trains (Passenger / MEMU) cover short hops.
 
 There is no open public API for Indian train or bus fares, so those stay labelled *Estimated* and link out to IRCTC and redBus. To get live flight fares, create a free Amadeus Self-Service key and set `AMADEUS_CLIENT_ID` and `AMADEUS_CLIENT_SECRET` (see `.env.example`).
 
@@ -39,7 +44,7 @@ npm test        # unit tests (vitest)
 npm run build   # production build + static route pages in dist/
 ```
 
-Refresh the datasets (rarely needed) with `RAW_DIR=<folder> node scripts/build-data.mjs`; the script lists the files to download first.
+Refresh the datasets (rarely needed) with `RAW_DIR=<folder> node scripts/build-data.mjs` (trains, airports), `npm run data:transit` (metro and RRTS from Overpass) and `node scripts/build-places.mjs IN.txt admin1CodesASCII.txt` (GeoNames places).
 
 ## Layout
 
@@ -55,4 +60,4 @@ src/styles/ dark green and purple theme
 
 ## License
 
-MIT. Data: DataMeet (open data), OpenFlights (ODbL), © OpenStreetMap contributors.
+MIT. Data: DataMeet (open data), OpenFlights (ODbL), GeoNames (CC BY 4.0), © OpenStreetMap contributors.
