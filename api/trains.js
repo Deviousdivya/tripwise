@@ -18,6 +18,11 @@ function load() {
 
 export default function handler(req, res) {
   const q = req.query ?? {};
+  if (q.warm) {
+    load(); // build the index now so the next real request is fast
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(204).end();
+  }
   const [fromLat, fromLon, toLat, toLon] = ['fromLat', 'fromLon', 'toLat', 'toLon'].map((k) => Number(q[k]));
   if ([fromLat, fromLon, toLat, toLon].some((n) => !Number.isFinite(n))) {
     return res.status(400).json({ error: 'bad_request' });
