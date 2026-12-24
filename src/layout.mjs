@@ -25,7 +25,7 @@ export function footer() {
   <div class="foot-in">
     <div>
       <a class="logo" href="/">${SPROUT}<span>TripWise</span></a>
-      <p>Every real way to get from A to B — cab, bus, train and flight — compared in one place.</p>
+      <p>Every real way to get from A to B — cab, bus, metro, RRTS, train and flight — compared in one place.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
       <a href="/plan/">Plan a trip</a><a href="/routes/">Popular routes</a><a href="/sources/">Data sources</a>
