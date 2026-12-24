@@ -9,7 +9,7 @@
 export const CAB = {
   id: 'cab',
   label: 'Cab',
-  minKm: 5,
+  minKm: 2,
   maxKm: 700,
   speedKmh: 45,
   circuity: 1,
@@ -31,8 +31,8 @@ export const CAB = {
 
 export const BUS = {
   id: 'bus',
-  label: 'Bus (AC)',
-  minKm: 30,
+  label: 'Bus',
+  minKm: 8,
   maxKm: 1200,
   speedKmh: 46,
   circuity: 1.05,
