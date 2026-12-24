@@ -1,13 +1,13 @@
 import '../styles/index.css';
-import { $, esc } from '../utils/dom.js';
+import { $ } from '../utils/dom.js';
 import { haversineKm } from '../utils/geo.js';
 import { planJourney } from '../lib/planner.js';
 import { rankOptions } from '../lib/ranking.js';
 import { DEFAULT_FILTERS, SORTS, applyFilters, filterBounds, sortOptions } from '../lib/filters.js';
 import { saveRecent } from '../lib/storage.js';
 import { decodeTrip, encodeTrip } from '../lib/share.js';
-import { fetchAllRoutes } from '../services/routing.js';
-import { fetchTrains } from '../services/trains.js';
+import { getRoutes, getTrains } from '../lib/prefetch.js';
+import { flightPairs } from '../lib/flights.js';
 import { fetchLiveFlights } from '../services/flights.js';
 import { arcPath, drawJourney, initMap, resizeMap } from '../ui/map.js';
 import { hydrateIcons, initSearchForm } from '../ui/search-form.js';
@@ -16,7 +16,6 @@ import { renderResults, skeletons } from '../ui/results.js';
 import { renderSummary } from '../ui/summary.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
-import { MODE_ICON, icon } from '../ui/icons.js';
 
 hydrateIcons();
 
@@ -40,6 +39,7 @@ const state = {
   mapReady: false,
 };
 
+let searchToken = 0;
 const form = initSearchForm({ onSubmit: (t) => runSearch(t), setStatus });
 
 function showResultsView() {
@@ -101,15 +101,6 @@ function drawOption(option) {
   drawJourney({ from, to, ...mapFor(option) });
 }
 
-function renderSkipped(skipped) {
-  const el = $('#skipped');
-  el.hidden = !skipped.length;
-  if (!skipped.length) return;
-  el.innerHTML = `<strong>Not shown</strong><ul>${skipped
-    .map((s) => `<li>${icon(MODE_ICON[s.mode.id], { size: 14 })} ${esc(s.mode.label)} — ${esc(s.reason)}</li>`)
-    .join('')}</ul>`;
-}
-
 /** Re-apply filters and sort to the fetched options and repaint the list. */
 function refresh({ rebuild = false } = {}) {
   const f = state.filters;
@@ -165,49 +156,70 @@ async function runSearch(input) {
   showResultsView();
   $('#results').innerHTML = skeletons();
   $('#sources-used').hidden = true;
-  setStatus('Checking real timetables, routes and flights…');
+  setStatus('Finding the best ways to go…');
   $('#results-view').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  const [routes, trains, liveFlights] = await Promise.all([
-    fetchAllRoutes(trip.from, trip.to),
-    fetchTrains(trip.from, trip.to),
-    straightKm >= 100 ? fetchLiveFlights(trip.from, trip.to, when, trip.pax) : null,
-  ]);
-  const car = routes.car?.[0];
+  const token = ++searchToken;
+  const data = { routes: {}, trains: [], liveFlights: null, trainsFailed: false };
+  const stale = () => token !== searchToken;
+  let first = true;
 
-  const { options, skipped } = planJourney({
-    from: trip.from,
-    to: trip.to,
-    straightKm,
-    roadKm: car?.km,
-    carMinutes: car?.minutes,
-    pax: trip.pax,
-    when,
-    trains: trains ?? [],
-    liveFlights,
+  // Build and paint whatever is known so far; slower lookups repaint it as they arrive.
+  const paint = () => {
+    if (stale()) return;
+    const car = data.routes.car?.[0];
+    const { options } = planJourney({
+      from: trip.from,
+      to: trip.to,
+      straightKm,
+      roadKm: car?.km,
+      carMinutes: car?.minutes,
+      pax: trip.pax,
+      when,
+      trains: data.trains,
+      liveFlights: data.liveFlights,
+    });
+    if (!options.length) {
+      $('#results').innerHTML = '';
+      return setStatus('No transport option found for that trip. Try a different time or place.', true);
+    }
+    const keepFilters = first ? { ...DEFAULT_FILTERS, sort: 'recommended', modes: [] } : state.filters;
+    Object.assign(state, {
+      trip,
+      routes: data.routes,
+      ranked: rankOptions(options, 'balanced'),
+      filters: keepFilters,
+      selectedId: first ? null : state.selectedId,
+    });
+    renderSummary($('#summary'), { trip, straightKm, car, ranked: state.ranked, onShare: shareLink });
+    refresh({ rebuild: true });
+    renderSourcesPanel($('#sources-used'), state.ranked);
+    first = false;
+  };
+
+  // Rail, metro and flight options need no network, so show them straight away.
+  paint();
+
+  const routesP = getRoutes(trip.from, trip.to).then((r) => r && ((data.routes = r), paint()));
+  const trainsP = getTrains(trip.from, trip.to).then((t) => {
+    if (t === null) data.trainsFailed = true;
+    else if (t.length) {
+      data.trains = t;
+      paint();
+    }
   });
-  if (trains === null) skipped.push({ mode: { id: 'train', label: 'Train' }, reason: 'Timetable service is unreachable right now — try again in a moment' });
-  if (!options.length) {
-    $('#results').innerHTML = '';
-    return setStatus('No transport option found for that trip. Try a different time or place.', true);
-  }
-
-  Object.assign(state, {
-    trip,
-    routes,
-    ranked: rankOptions(options, 'balanced'),
-    filters: { ...DEFAULT_FILTERS, sort: 'recommended', modes: [] },
-    selectedId: null,
+  const flightsP = (flightPairs(trip.from, trip.to).length ? fetchLiveFlights(trip.from, trip.to, when, trip.pax) : Promise.resolve(null)).then((f) => {
+    if (f?.length) {
+      data.liveFlights = f;
+      paint();
+    }
   });
-
-  renderSummary($('#summary'), { trip, straightKm, car, ranked: state.ranked, onShare: shareLink });
-  refresh({ rebuild: true });
-  renderSourcesPanel($('#sources-used'), state.ranked);
-  renderSkipped(skipped);
+  await Promise.all([routesP, trainsP, flightsP]);
+  if (stale()) return;
 
   saveRecent(trip);
   history.replaceState(null, '', `?${encodeTrip(trip)}`);
-  setStatus('');
+  setStatus(data.trainsFailed ? 'The train timetable is unreachable right now, so trains are not shown. Try again in a moment.' : '');
 }
 
 function applyAndSearch(t) {
