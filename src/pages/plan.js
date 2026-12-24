@@ -67,6 +67,18 @@ function mapFor(option) {
       ],
     };
   }
+  if ((option.mode.id === 'metro' || option.mode.id === 'rrts') && l.path) {
+    const a = l.fromStation;
+    const b = l.toStation;
+    return {
+      path: l.path,
+      dashed: false,
+      hubs: [
+        { lat: a.lat, lon: a.lon, label: `${a.name} station`, near: 'from' },
+        { lat: b.lat, lon: b.lon, label: `${b.name} station`, near: 'to' },
+      ],
+    };
+  }
   if (option.mode.id === 'train' && l.fromStation?.lat != null) {
     const a = l.fromStation;
     const b = l.toStation;
