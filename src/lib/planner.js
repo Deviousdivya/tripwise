@@ -2,6 +2,7 @@ import { ROAD_MODES, TRAIN, FLIGHT } from './modes.js';
 import { priceTrip, spreadFor } from './cost.js';
 import { departuresBetween } from './schedule.js';
 import { buildTrainOption } from './train-option.js';
+import { buildTransitOptions } from './transit.js';
 import { buildFlightOption, flightPairs } from './flights.js';
 import { addMinutes, isNightHour } from '../utils/time.js';
 
@@ -79,7 +80,8 @@ function roadOption(mode, d, pax) {
 }
 
 /**
- * Build every viable option for a journey: cab and bus from the road route, trains from the real
+ * Build every viable option for a journey: cab and bus from the road route, metro / RRTS where a
+ * direct line serves both ends, trains from the real
  * timetable, flights from real airline routes. Nothing is invented for a mode with no real service.
  *
  * d: { from, to, straightKm, roadKm?, carMinutes?, pax, when, trains?, liveFlights? }
@@ -94,6 +96,8 @@ export function planJourney(d) {
     if (r.option) options.push(r.option);
     else skipped.push({ mode, reason: r.skip });
   }
+
+  if (d.from && d.to) options.push(...buildTransitOptions(d.from, d.to, d.when, pax));
 
   const train = buildTrainOption(d.trains, d.when, pax);
   if (train) options.push(train);
