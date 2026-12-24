@@ -126,6 +126,7 @@ img, svg { max-width: 100%; }
 .locate-row { margin-top: 14px; }
 .suggest { position: absolute; z-index: 1200; top: calc(100% + 8px); left: 0; right: 0; min-width: 300px; margin: 0; padding: 6px; list-style: none; background: #243a3d; border: 1px solid rgb(255 255 255 / 0.18); border-radius: 16px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.5); max-height: 290px; overflow: auto; }
 .suggest li { padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; color: var(--ink-soft); }
+.suggest li b { color: #fff; font-weight: 700; }
 .suggest li:hover, .suggest li.active { background: rgb(123 77 255 / 0.35); color: #fff; }
 @media (max-width: 1060px) {
   .search { grid-template-columns: 1fr 1fr; gap: 6px; }
