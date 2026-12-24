@@ -21,12 +21,24 @@ const ids = (r) => r.options.map((o) => o.mode.id);
 describe('planJourney', () => {
   it('only ever offers trusted modes', () => {
     const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, carMinutes: 1500, when });
-    for (const id of ids(r)) expect(['cab', 'bus', 'train', 'flight']).toContain(id);
+    for (const id of ids(r)) expect(['cab', 'bus', 'metro', 'rrts', 'train', 'flight']).toContain(id);
   });
 
-  it('offers cab, bus, train and flight for Meerut to Dehradun', () => {
+  it('offers cab, bus and train — but no flight — for Meerut to Dehradun (148 km)', () => {
     const r = planJourney({ from: MEERUT, to: DEHRADUN, straightKm: 148, roadKm: 200, carMinutes: 215, pax: 2, when, trains: trainFixture });
-    expect(ids(r)).toEqual(expect.arrayContaining(['cab', 'bus', 'train', 'flight']));
+    expect(ids(r)).toEqual(expect.arrayContaining(['cab', 'bus', 'train']));
+    expect(ids(r)).not.toContain('flight');
+  });
+
+  it('offers flights on a long trip with airports at both ends', () => {
+    const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, carMinutes: 1500, when });
+    expect(ids(r)).toContain('flight');
+  });
+
+  it('has no flight to a town with no airport nearby, however far', () => {
+    const nowhere = { lat: 29.97, lon: 77.55, label: 'Saharanpur' };
+    const r = planJourney({ from: MUMBAI, to: nowhere, straightKm: 1150, roadKm: 1500, when });
+    expect(ids(r)).not.toContain('flight');
   });
 
   it('does not invent a train when the timetable has none', () => {
@@ -60,9 +72,9 @@ describe('planJourney', () => {
   });
 
   it('plans flights through real airports', () => {
-    const r = planJourney({ from: MEERUT, to: DEHRADUN, straightKm: 148, roadKm: 200, when });
+    const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, when });
     const f = r.options.find((o) => o.mode.id === 'flight');
-    expect(f.pair.to.iata).toBe('DED');
+    expect(f.pair.to.iata).toBe('BOM');
     expect(f.live).toBe(false);
     expect(f.legs.every((l) => l.vehicleDeparts >= when)).toBe(true);
   });
