@@ -37,7 +37,7 @@ function depsHtml(options) {
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
   return `<svg class="spark-line" viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts
     .map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#fff"/>`)
-    .join('')}</svg><small>Next departures across cab, bus, train and flight</small>`;
+    .join('')}</svg><small>Next departures across every mode that serves the route</small>`;
 }
 
 /** Fill the three showcase cards from a real sample trip (live timetable when the API is reachable). */
