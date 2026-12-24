@@ -46,6 +46,26 @@ export const BUS = {
   note: 'Frequent and affordable. Operators and exact timings vary, so confirm before you go.',
 };
 
+export const METRO = {
+  id: 'metro',
+  label: 'Metro',
+  co2PerKm: 30,
+  comfort: 3,
+  route: 'rail',
+  schedule: { type: 'interval' },
+  note: 'Direct metro line between stations near both places. Fares and frequency are estimates.',
+};
+
+export const RRTS = {
+  id: 'rrts',
+  label: 'RRTS',
+  co2PerKm: 25,
+  comfort: 4,
+  route: 'rail',
+  schedule: { type: 'interval' },
+  note: 'Regional rapid rail (RapidX / Namo Bharat). Fares and frequency are estimates.',
+};
+
 export const TRAIN = {
   id: 'train',
   label: 'Train',
@@ -68,5 +88,5 @@ export const FLIGHT = {
 
 /** Modes priced from a road distance and a simple tariff. */
 export const ROAD_MODES = [CAB, BUS];
-export const MODES = [CAB, BUS, TRAIN, FLIGHT];
+export const MODES = [CAB, BUS, METRO, RRTS, TRAIN, FLIGHT];
 export const MODE_BY_ID = Object.fromEntries(MODES.map((m) => [m.id, m]));
