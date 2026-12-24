@@ -13,6 +13,9 @@ function subtitle(o) {
   switch (o.mode.id) {
     case 'train':
       return `${l.number} ${l.title} · ${l.fromStation.code} → ${l.toStation.code}`;
+    case 'metro':
+    case 'rrts':
+      return `${l.title} · ${l.fromStation.name} → ${l.toStation.name}`;
     case 'flight':
       return `${l.carrier}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'} · ${l.title}`;
     case 'cab':
