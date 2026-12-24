@@ -1,5 +1,7 @@
 /**
- * Trusted transport modes only: cab, bus, train and flight.
+ * Trusted transport modes only: cab, bus, metro, RRTS, train and flight.
+ *  - metro and rrts come from OpenStreetMap line data and are offered only where one line directly
+ *    serves stations near both places.
  *
  *  - cab and bus are modelled from the live road route (distance and drive time come from
  *    OpenStreetMap routing; fares use typical per-km tariffs, so they are estimates).
