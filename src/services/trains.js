@@ -17,3 +17,8 @@ export async function fetchTrains(from, to, timeoutMs = 15000) {
     clearTimeout(timer);
   }
 }
+
+/** Wake the serverless timetable function so the first real search doesn't pay its cold start. */
+export function warmTrains() {
+  fetch('/api/trains?warm=1').catch(() => {});
+}
