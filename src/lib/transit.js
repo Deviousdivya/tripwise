@@ -108,8 +108,26 @@ function access(km) {
  * Metro or RRTS option when one line serves stations near both places directly.
  * Returns an array (zero or one option) so the planner can spread it.
  */
+/** Ticket price for a candidate: the published chart when we have it, otherwise an estimate. */
+function ticketFor(hit) {
+  const chart = hit.svc.mode === 'rrts' ? rrtsChartFare(hit.from.name, hit.to.name) : null;
+  const fare = chart ? chart.standard : hit.svc.mode === 'rrts' ? rrtsFare(hit.rideKm) : metroFare(hit.svc.system, hit.rideKm);
+  return { chart, fare };
+}
+
+/** Pick the pair that is cheapest and quickest overall, counting the trip to and from the stations. */
+export function pickBest(candidates) {
+  const cost = (h) => {
+    const inn = access(h.from.km);
+    const out = access(h.to.km);
+    const minutes = inn.min + out.min + (h.rideKm / PROFILE[h.svc.mode].speedKmh) * 60;
+    return ticketFor(h).fare + inn.cost + out.cost + minutes * 0.6; // ~₹36 per hour of travel
+  };
+  return [...candidates].sort((a, b) => cost(a) - cost(b))[0] ?? null;
+}
+
 export function buildTransitOptions(from, to, when, pax) {
-  const hit = findDirect(from, to);
+  const hit = pickBest(findDirectCandidates(from, to));
   if (!hit) return [];
   const { svc, rideKm, seq } = hit;
   const profile = PROFILE[svc.mode];
