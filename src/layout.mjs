@@ -30,7 +30,7 @@ export function footer() {
     <nav class="foot-links" aria-label="Footer">
       <a href="/plan/">Plan a trip</a><a href="/routes/">Popular routes</a><a href="/sources/">Data sources</a>
     </nav>
-    <p class="fine">Timetables come from open datasets; fares marked <em>Estimated</em> are not live prices. Always confirm with the operator before booking. Map © Esri, OpenStreetMap contributors. © 2026 TripWise.</p>
+    <p class="fine">Timetables come from open datasets; fares marked <em>Estimated</em> are not live prices. Always confirm with the operator before booking. Maps © OpenFreeMap, OpenMapTiles, Esri, OpenStreetMap contributors. Places © GeoNames. © 2026 TripWise.</p>
   </div>
 </footer>`;
 }
