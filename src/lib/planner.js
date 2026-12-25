@@ -9,13 +9,24 @@ import { addMinutes, isNightHour } from '../utils/time.js';
 const ROAD_FACTOR = 1.3; // straight line -> road fallback when routing is unavailable
 const SEARCH_AHEAD_H = 48;
 
-const roadSources = (mode, hasRoute) => [
+const inUP = (p) => /uttar pradesh/i.test(p?.label ?? '');
+
+const fareSource = (mode, d) => {
+  if (mode.id === 'cab') return { role: 'Fare', name: 'Typical outstation cab tariff per km', kind: 'estimate' };
+  if (mode.id === 'govbus') {
+    return inUP(d.from) && inUP(d.to)
+      ? { role: 'Fare', name: 'UPSRTC notified ordinary-bus tariff (₹1.30/km, 2023 notification)', kind: 'dataset' }
+      : { role: 'Fare', name: 'Typical state roadways ordinary-bus tariff (varies by state)', kind: 'estimate' };
+  }
+  return { role: 'Fare & timings', name: 'Typical private AC bus tariff and service pattern', kind: 'estimate' };
+};
+
+const roadSources = (mode, hasRoute, d) => [
   hasRoute
     ? { role: 'Distance & drive time', name: 'OpenStreetMap routing (OSRM, live)', kind: 'live' }
     : { role: 'Distance', name: 'Straight-line estimate (routing unavailable)', kind: 'estimate' },
-  mode.id === 'cab'
-    ? { role: 'Fare', name: 'Typical outstation cab tariff per km', kind: 'estimate' }
-    : { role: 'Fare & timings', name: 'Typical AC bus tariff and service pattern', kind: 'estimate' },
+  fareSource(mode, d),
+  ...(mode.id === 'govbus' ? [{ role: 'Timings', name: 'Typical roadways service pattern — confirm at the bus stand or UPSRTC', kind: 'estimate' }] : []),
 ];
 
 function legFor(vehicleDeparts, pre, move, post, when) {
@@ -74,7 +85,7 @@ function roadOption(mode, d, pax) {
       costHigh: price.perPerson * hi,
       co2Person: price.co2Person,
       comfort: mode.comfort,
-      sources: roadSources(mode, d.roadKm != null),
+      sources: roadSources(mode, d.roadKm != null, d),
     },
   };
 }
