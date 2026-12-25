@@ -19,3 +19,4 @@ export function rrtsChartFare(fromName, toName) {
 }
 
 export const RRTS_FARE_SOURCE = chart.source;
+export const RRTS_FARE_CHECKED = chart.checkedAt;
