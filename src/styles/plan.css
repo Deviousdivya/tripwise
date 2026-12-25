@@ -136,3 +136,6 @@
 .leaflet-bar a { background: #1d2b36; color: var(--ink); border-bottom-color: rgb(255 255 255 / 0.15); }
 .leaflet-bar a:hover { background: #2a3d4b; }
 @media print { .site-header, .plan-hero, .filters, .map-col, .site-footer { display: none; } .results-grid { display: block; } }
+
+.gmaps-link { display: block; margin-top: 10px; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.gmaps-link:hover { color: #fff; }
