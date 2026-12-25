@@ -21,7 +21,7 @@ const ids = (r) => r.options.map((o) => o.mode.id);
 describe('planJourney', () => {
   it('only ever offers trusted modes', () => {
     const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, carMinutes: 1500, when });
-    for (const id of ids(r)) expect(['cab', 'bus', 'metro', 'rrts', 'train', 'flight']).toContain(id);
+    for (const id of ids(r)) expect(['cab', 'govbus', 'bus', 'metro', 'rrts', 'train', 'flight']).toContain(id);
   });
 
   it('offers cab, bus and train — but no flight — for Meerut to Dehradun (148 km)', () => {
