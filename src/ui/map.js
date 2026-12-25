@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 
 let map;
 let layer;
@@ -10,19 +11,40 @@ const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenS
 
 /** Base maps: a dark canvas to match the theme, full street detail, and satellite imagery. */
 function baseLayers() {
-  const tile = (path, opts = {}) => L.tileLayer(`${ESRI}/${path}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: ESRI_ATTR, ...opts });
+  const tile = (path, opts = {}) => L.tileLayer(`${ESRI}/${path}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, detectRetina: true, attribution: ESRI_ATTR, ...opts });
   return {
     Dark: L.layerGroup([tile('Canvas/World_Dark_Gray_Base'), tile('Canvas/World_Dark_Gray_Reference', { pane: 'shadowPane' })]),
-    Streets: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_ATTR }),
+    Streets: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, detectRetina: true, attribution: OSM_ATTR }),
     Satellite: L.layerGroup([tile('World_Imagery', { maxZoom: 17 }), tile('Reference/World_Boundaries_and_Places', { maxZoom: 17, pane: 'shadowPane' })]),
   };
+}
+
+/**
+ * Vector basemap (OpenFreeMap, OpenStreetMap data): drawn by the GPU, so labels and roads stay
+ * sharp on any screen and at any zoom. Loaded lazily because the renderer is a large bundle.
+ */
+async function vectorLayer() {
+  const { loadMaplibreLeaflet } = await import('./maplibre-bridge.js');
+  await loadMaplibreLeaflet();
+  return L.maplibreGL({
+    style: 'https://tiles.openfreemap.org/styles/liberty',
+    attribution: '&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  });
 }
 
 export function initMap(el) {
   map = L.map(el, { zoomControl: false, scrollWheelZoom: true, worldCopyJump: true }).setView([22.5, 79], 4);
   const layers = baseLayers();
-  layers.Dark.addTo(map);
-  L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(map);
+  layers.Dark.addTo(map); // shown at once; swapped for the sharper vector map when it has loaded
+  const control = L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(map);
+  vectorLayer()
+    .then((hd) => {
+      if (!map.hasLayer(layers.Dark)) return; // the user already picked a layer
+      map.removeLayer(layers.Dark);
+      hd.addTo(map);
+      control.addBaseLayer(hd, 'HD vector');
+    })
+    .catch(() => {});
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   layer = L.layerGroup().addTo(map);
   return map;
