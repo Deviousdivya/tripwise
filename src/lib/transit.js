@@ -50,6 +50,8 @@ export function metroFare(system, km) {
     if (km <= 32) return 54;
     return 64;
   }
+  // Meerut Metro's published fares run from ₹20 to ₹60 across its 21 km line.
+  if (/meerut/i.test(system)) return Math.round(Math.min(60, Math.max(20, 20 + (km - 1) * 2)) / 5) * 5;
   return Math.min(100, Math.round((10 + km * 2.4) / 5) * 5);
 }
 
@@ -173,7 +175,7 @@ export function buildTransitOptions(from, to, when, pax) {
         { role: 'Line & stations', name: 'OpenStreetMap rapid-transit data (ODbL)', kind: 'dataset' },
         chart
           ? { role: 'Fare', name: 'Published Namo Bharat (NCRTC) station-to-station fare chart', kind: 'dataset' }
-          : { role: 'Fare', name: svc.mode === 'rrts' ? 'Estimated from RRTS per-km fare (pair not in the published chart)' : /delhi|noida|rapid metro/i.test(svc.system) ? 'DMRC distance slabs (published slabs, distance approximate)' : 'Typical metro fare for the distance (estimated)', kind: 'estimate' },
+          : { role: 'Fare', name: svc.mode === 'rrts' ? 'Estimated from RRTS per-km fare (pair not in the published chart)' : /delhi|noida|rapid metro/i.test(svc.system) ? 'DMRC distance slabs (published slabs, distance approximate)' : /meerut/i.test(svc.system) ? 'Meerut Metro published fare range ₹20–₹60, scaled by distance (estimated)' : 'Typical metro fare for the distance (estimated)', kind: 'estimate' },
         { role: 'Frequency', name: 'Typical service pattern — check the operator app for today', kind: 'estimate' },
       ],
       line: { system: svc.system, name: svc.line, stations: seq.length },
