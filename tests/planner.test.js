@@ -133,3 +133,10 @@ describe('rankOptions', () => {
     expect(ranked[0].costPerPerson).toBe(Math.min(...ranked.map((o) => o.costPerPerson)));
   });
 });
+
+describe('government bus', () => {
+  it('is not offered on very long trips where roadways buses do not run point to point', () => {
+    const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, carMinutes: 1500, when });
+    expect(r.options.map((o) => o.mode.id)).not.toContain('govbus');
+  });
+});
