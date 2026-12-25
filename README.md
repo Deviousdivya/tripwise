@@ -21,7 +21,9 @@ Plan a journey between any two places in India and compare the **real, trusted w
 | --- | --- | --- |
 | Train numbers, stops, clock times, classes | Indian Railways timetable (DataMeet open dataset) via `api/trains.js` | **Dataset** (real timetable snapshot) |
 | Metro and RRTS lines and stations | OpenStreetMap rapid-transit data (73 lines, 943 stations incl. Delhi–Meerut RapidX) | **Dataset** (ODbL) |
-| Metro and RRTS fares, frequency | Delhi Metro slabs / typical per-km rates | Estimated |
+| RRTS (Namo Bharat) fares | Published NCRTC station-pair fare chart (`src/data/rrts-fares.json`), Standard and Premium | **Dataset**, watched weekly |
+| Other metro fares, metro and RRTS frequency | DMRC distance slabs, Meerut Metro ₹20–₹60 range, typical patterns | Estimated |
+| Government bus fares | UPSRTC notified ordinary tariff (₹1.30/km) inside Uttar Pradesh | **Dataset** in UP, estimated elsewhere |
 | Cities and towns for search | GeoNames, ~7,000 Indian places, offline index | **Dataset** (CC BY 4.0) |
 | Train fares | Calculated from class tariffs and distance | Estimated |
 | Cab and bus distance, time, route | OpenStreetMap routing (OSRM) | **Live** |
