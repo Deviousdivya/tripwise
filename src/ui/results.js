@@ -20,6 +20,8 @@ function subtitle(o) {
       return `${l.carrier}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'} · ${l.title}`;
     case 'cab':
       return 'Door to door · leaves when you do';
+    case 'govbus':
+      return 'State roadways · ordinary service';
     default:
       return 'AC coach · typical service pattern';
   }
