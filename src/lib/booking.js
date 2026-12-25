@@ -27,9 +27,15 @@ export function bookingLink(option, from, to) {
   if (id === 'train') {
     return { label: 'Check trains on IRCTC', url: 'https://www.irctc.co.in/nget/train-search' };
   }
+  if (id === 'govbus') {
+    const up = /uttar pradesh/i.test(`${from.label} ${to.label}`);
+    return up
+      ? { label: 'Check UPSRTC services and book', url: 'https://www.upsrtc.com/' }
+      : { label: 'Find government buses on redBus', url: `https://www.redbus.in/bus-tickets/${city(from).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-to-${city(to).toLowerCase().replace(/[^a-z0-9]+/g, '-')}` };
+  }
   if (id === 'bus') {
     const slug = (p) => city(p).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    return { label: 'Search buses on redBus', url: `https://www.redbus.in/bus-tickets/${slug(from)}-to-${slug(to)}` };
+    return { label: 'Search private buses on redBus', url: `https://www.redbus.in/bus-tickets/${slug(from)}-to-${slug(to)}` };
   }
   const url =
     'https://www.google.com/maps/dir/?api=1' +

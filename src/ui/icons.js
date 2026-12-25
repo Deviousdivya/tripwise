@@ -94,6 +94,7 @@ export function icon(name, { size = 20, cls = '' } = {}) {
 export const MODE_ICON = {
   cab: 'cab',
   bus: 'bus',
+  govbus: 'bus',
   train: 'train',
   metro: 'metro',
   rrts: 'rrts',
