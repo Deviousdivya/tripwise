@@ -67,3 +67,14 @@ describe('fares shown to the user', () => {
     expect(g.sources.find((s) => s.role === 'Fare').kind).toBe('dataset');
   });
 });
+
+describe('fare basis label', () => {
+  it('marks published, estimated and live fares', async () => {
+    const { fareBasis } = await import('../src/ui/results.js');
+    const [rrts] = buildTransitOptions(MEERUT, MURADNAGAR, when, 1);
+    expect(fareBasis(rrts).text).toBe('Published fare');
+    const cab = planJourney({ from: MEERUT, to: MURADNAGAR, straightKm: 30, roadKm: 40, carMinutes: 55, when }).options.find((o) => o.mode.id === 'cab');
+    expect(fareBasis(cab).text).toBe('Estimated fare');
+    expect(fareBasis({ live: true, sources: [] }).text).toBe('Live fare');
+  });
+});
