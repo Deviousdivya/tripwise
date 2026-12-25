@@ -44,6 +44,11 @@
           <p>Cab fares use a typical per-kilometre outstation tariff, split between up to four travellers per cab. Bus fares and timings use a typical AC bus tariff and service pattern, because bus operators do not publish an open API. Use redBus or the operator to confirm.</p>
         </article>
         <article class="source">
+          <h3>RRTS (Namo Bharat) fares</h3><span class="tag dataset">Dataset</span>
+          <p>RRTS tickets are priced from the published station-to-station fare chart for the Delhi–Meerut corridor, with the Standard and Premium coach price for every pair of stations. A weekly automated check compares the shipped chart with the published one and raises an issue when a fare changes.</p>
+          <p class="meta">Limits: the chart is read from a page that reproduces the NCRTC fare table; a few pairs that disagreed between the two directions were left out and fall back to a clearly labelled estimate. Confirm in the Namo Bharat Connect app.</p>
+        </article>
+        <article class="source">
           <h3>Metro and RRTS lines</h3><span class="tag dataset">Dataset</span>
           <p>Metro and RapidX / Namo Bharat (RRTS) lines and their stations come from OpenStreetMap public-transport data (Delhi, Mumbai, Bengaluru, Chennai, Kolkata, Hyderabad, Pune, Ahmedabad, Meerut and more). We show a metro or RRTS option only when one line directly serves a station near your start and another near your destination.</p>
           <p class="meta">Limits: fares use the Delhi Metro distance slabs or a typical per-km rate, and frequency is a typical pattern, so both are estimates. Interchanges between lines are not modelled. · <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">ODbL, © OpenStreetMap contributors</a></p>
