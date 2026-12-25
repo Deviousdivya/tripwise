@@ -52,7 +52,7 @@ export const GOVBUS = {
   id: 'govbus',
   label: 'Government bus',
   minKm: 5,
-  maxKm: 1500,
+  maxKm: 600,
   speedKmh: 38,
   circuity: 1.05,
   overheadMin: 15,
