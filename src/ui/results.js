@@ -33,11 +33,19 @@ export function sourceChips(sources) {
     .join('');
 }
 
+/** Is the fare a published/real figure, or our estimate? Shown beside every price. */
+export function fareBasis(o) {
+  if (o.live) return { cls: 'live', text: 'Live fare' };
+  const f = o.sources.find((s) => s.role.startsWith('Fare'));
+  return f?.kind === 'dataset' ? { cls: 'dataset', text: 'Published fare' } : { cls: 'estimate', text: 'Estimated fare' };
+}
+
 function priceBlock(o) {
   const l = o.leg;
   const price = l.price ?? o.costPerPerson;
   const main = price === 0 ? 'Free' : formatMoney(price);
-  const lines = ['<small>per person</small>'];
+  const basis = fareBasis(o);
+  const lines = ['<small>per person</small>', `<small class="basis ${basis.cls}">${basis.text}</small>`];
   if (o.pax > 1) lines.push(`<small>${formatMoney(l.price != null ? price * o.pax : o.costTotal)} for ${o.pax}</small>`);
   if (l.fares?.[0]) lines.push(`<small>from ${esc(l.fares[0].label)}</small>`);
   else if (!o.live && o.mode.id !== 'train' && o.costHigh - o.costLow > 1) lines.push(`<small>${formatMoney(o.costLow)} – ${formatMoney(o.costHigh)}</small>`);
