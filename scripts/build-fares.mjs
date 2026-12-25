@@ -80,7 +80,7 @@ async function main() {
   const { fares, dropped } = resolve(parseFares(await res.text()));
   const stations = validate(fares);
   if (dropped.length) console.warn(`Dropped ${dropped.length} ambiguous pairs: ${dropped.join(', ')}`);
-  const out = { source: URL_SRC, note: 'Namo Bharat (Delhi–Meerut RRTS) fare chart: [Standard, Premium] in INR, key = alphabetically ordered station pair', stations, fares };
+  const out = { source: URL_SRC, checkedAt: new Date().toISOString().slice(0, 10), note: 'Namo Bharat (Delhi–Meerut RRTS) fare chart: [Standard, Premium] in INR, key = alphabetically ordered station pair', stations, fares };
 
   if (process.argv.includes('--check')) {
     const current = JSON.parse(fs.readFileSync(TARGET, 'utf8'));
