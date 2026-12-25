@@ -66,7 +66,7 @@ const pathKm = (stops) => stops.slice(1).reduce((sum, s, i) => sum + haversineKm
 export function findDirectCandidates(from, to, limit = 4) {
   const near = nearbyStations(from);
   const far = nearbyStations(to);
-  if (!near.length || !far.length) return null;
+  if (!near.length || !far.length) return [];
   const farBy = new Map(far.map((s) => [s.i, s]));
   const found = new Map(); // service + stations -> best candidate
 
