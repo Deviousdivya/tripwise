@@ -37,7 +37,7 @@ function priceBlock(o) {
   const main = price === 0 ? 'Free' : formatMoney(price);
   const lines = ['<small>per person</small>'];
   if (o.pax > 1) lines.push(`<small>${formatMoney(l.price != null ? price * o.pax : o.costTotal)} for ${o.pax}</small>`);
-  if (o.mode.id === 'train' && l.fares?.[0]) lines.push(`<small>from ${esc(l.fares[0].label)}</small>`);
+  if (l.fares?.[0]) lines.push(`<small>from ${esc(l.fares[0].label)}</small>`);
   else if (!o.live && o.mode.id !== 'train' && o.costHigh - o.costLow > 1) lines.push(`<small>${formatMoney(o.costLow)} – ${formatMoney(o.costHigh)}</small>`);
   return `<strong>${main}</strong>${lines.join('')}`;
 }
@@ -48,7 +48,7 @@ function legRow(o, l, i) {
     : '';
   let name;
   if (o.mode.id === 'train') name = `<span class="nm">${esc(l.number)} ${esc(l.title)}<small>${esc(l.kind)} · ${esc(l.fromStation.name)} → ${esc(l.toStation.name)}</small>${classes}</span>`;
-  else if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.system)} · ${l.stopsCount} stops</small></span>`;
+  else if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.system)} · ${l.stopsCount} stops</small>${classes}</span>`;
   else if (o.mode.id === 'flight') name = `<span class="nm">${esc(l.carrier)}<small>${esc(l.title)}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'}</small></span>`;
   else name = `<span class="nm">${esc(o.mode.label)}<small>${o.mode.id === 'cab' ? 'Leaves when you do' : 'Typical departure'}</small></span>`;
   return `<tr data-leg="${i}" class="${l === o.leg ? 'on' : ''}" tabindex="0">

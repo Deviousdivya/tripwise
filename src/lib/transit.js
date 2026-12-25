@@ -1,5 +1,6 @@
 import transit from '../data/transit-in.json' with { type: 'json' };
 import { METRO, RRTS } from './modes.js';
+import { rrtsChartFare, RRTS_FARE_SOURCE } from './rrts-fares.js';
 import { departuresBetween } from './schedule.js';
 import { haversineKm } from '../utils/geo.js';
 import { addMinutes, isNightHour } from '../utils/time.js';
@@ -109,7 +110,15 @@ export function buildTransitOptions(from, to, when, pax) {
   const accIn = access(hit.from.km);
   const accOut = access(hit.to.km);
   const rideMin = Math.round((rideKm / profile.speedKmh) * 60 + 2);
-  const fare = svc.mode === 'rrts' ? rrtsFare(rideKm) : metroFare(svc.system, rideKm);
+  // Real published fare where we have one; otherwise a labelled estimate.
+  const chart = svc.mode === 'rrts' ? rrtsChartFare(hit.from.name, hit.to.name) : null;
+  const fare = chart ? chart.standard : svc.mode === 'rrts' ? rrtsFare(rideKm) : metroFare(svc.system, rideKm);
+  const fares = chart
+    ? [
+        { code: 'STD', label: 'Standard coach', fare: chart.standard, comfort: 3 },
+        { code: 'PRM', label: 'Premium coach', fare: chart.premium, comfort: 4 },
+      ]
+    : null;
   const transfer = (accIn.cost + accOut.cost) / Math.min(3, pax);
   const price = fare + transfer;
 
@@ -129,6 +138,7 @@ export function buildTransitOptions(from, to, when, pax) {
       night: isNightHour(arrives),
       price,
       fare,
+      fares,
       transfer,
       title: svc.line,
       system: svc.system,
@@ -155,13 +165,15 @@ export function buildTransitOptions(from, to, when, pax) {
       vehicles: 0,
       costTotal: perPerson * pax,
       costPerPerson: perPerson,
-      costLow: perPerson * 0.9,
-      costHigh: perPerson * 1.15,
+      costLow: chart ? perPerson : perPerson * 0.9,
+      costHigh: chart ? chart.premium + transfer : perPerson * 1.15,
       co2Person: rideKm * mode.co2PerKm,
       comfort: mode.comfort,
       sources: [
         { role: 'Line & stations', name: 'OpenStreetMap rapid-transit data (ODbL)', kind: 'dataset' },
-        { role: 'Fare', name: svc.mode === 'rrts' ? 'Estimated from RRTS per-km fare' : /delhi|noida|rapid metro/i.test(svc.system) ? 'DMRC fare slabs (estimated)' : 'Typical metro fare for the distance (estimated)', kind: 'estimate' },
+        chart
+          ? { role: 'Fare', name: 'Published Namo Bharat (NCRTC) station-to-station fare chart', kind: 'dataset' }
+          : { role: 'Fare', name: svc.mode === 'rrts' ? 'Estimated from RRTS per-km fare (pair not in the published chart)' : /delhi|noida|rapid metro/i.test(svc.system) ? 'DMRC distance slabs (published slabs, distance approximate)' : 'Typical metro fare for the distance (estimated)', kind: 'estimate' },
         { role: 'Frequency', name: 'Typical service pattern — check the operator app for today', kind: 'estimate' },
       ],
       line: { system: svc.system, name: svc.line, stations: seq.length },
