@@ -31,7 +31,7 @@ Plan a journey between any two places in India and compare the **real, trusted w
 | Airports and airline routes | OpenFlights, major Indian carriers | **Dataset** (2017 snapshot) |
 | Flight times and fares | Amadeus Self-Service via `api/flights.js` | **Live** when keys are set, otherwise estimated |
 | Place search | Photon, Nominatim fallback | Live |
-| Maps | Esri dark, satellite and OpenStreetMap layers | Live |
+| Maps | OpenFreeMap vector (default), Esri dark and satellite, OpenStreetMap; Open in Google Maps link | Live |
 
 Only relevant modes are shown: metro or RRTS appear when one line directly serves stations near both places; a flight appears only for trips of 250 km or more with an airport within 100 km of both ends and a real airline route; local trains (Passenger / MEMU) cover short hops.
 
@@ -46,7 +46,7 @@ npm test        # unit tests (vitest)
 npm run build   # production build + static route pages in dist/
 ```
 
-Refresh the datasets (rarely needed) with `RAW_DIR=<folder> node scripts/build-data.mjs` (trains, airports), `npm run data:transit` (metro and RRTS from Overpass) and `node scripts/build-places.mjs IN.txt admin1CodesASCII.txt` (GeoNames places).
+Refresh the datasets (rarely needed) with `RAW_DIR=<folder> node scripts/build-data.mjs` (trains, airports), `npm run data:transit` (metro and RRTS from Overpass), `node scripts/build-fares.mjs` (RRTS fare chart; `--check` is what the weekly GitHub Action runs) and `node scripts/build-places.mjs IN.txt admin1CodesASCII.txt` (GeoNames places).
 
 ## Layout
 
