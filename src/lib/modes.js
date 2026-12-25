@@ -33,7 +33,7 @@ export const CAB = {
 
 export const BUS = {
   id: 'bus',
-  label: 'Bus',
+  label: 'Private bus (AC)',
   minKm: 8,
   maxKm: 1200,
   speedKmh: 46,
@@ -46,6 +46,24 @@ export const BUS = {
   route: 'car',
   schedule: { type: 'interval', first: '05:00', last: '23:00', everyMin: 40 },
   note: 'Frequent and affordable. Operators and exact timings vary, so confirm before you go.',
+};
+
+export const GOVBUS = {
+  id: 'govbus',
+  label: 'Government bus',
+  minKm: 5,
+  maxKm: 600,
+  speedKmh: 38,
+  circuity: 1.05,
+  overheadMin: 15,
+  baseCost: 0,
+  costPerKm: 1.3,
+  minFare: 10,
+  co2PerKm: 28,
+  comfort: 2,
+  route: 'car',
+  schedule: { type: 'interval', first: '05:00', last: '22:00', everyMin: 30 },
+  note: 'State roadways (ordinary) bus. The per-km rate is the notified Uttar Pradesh tariff; other states differ.',
 };
 
 export const METRO = {
@@ -89,6 +107,6 @@ export const FLIGHT = {
 };
 
 /** Modes priced from a road distance and a simple tariff. */
-export const ROAD_MODES = [CAB, BUS];
-export const MODES = [CAB, BUS, METRO, RRTS, TRAIN, FLIGHT];
+export const ROAD_MODES = [CAB, GOVBUS, BUS];
+export const MODES = [CAB, GOVBUS, BUS, METRO, RRTS, TRAIN, FLIGHT];
 export const MODE_BY_ID = Object.fromEntries(MODES.map((m) => [m.id, m]));

@@ -21,7 +21,7 @@ const ids = (r) => r.options.map((o) => o.mode.id);
 describe('planJourney', () => {
   it('only ever offers trusted modes', () => {
     const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, carMinutes: 1500, when });
-    for (const id of ids(r)) expect(['cab', 'bus', 'metro', 'rrts', 'train', 'flight']).toContain(id);
+    for (const id of ids(r)) expect(['cab', 'govbus', 'bus', 'metro', 'rrts', 'train', 'flight']).toContain(id);
   });
 
   it('offers cab, bus and train — but no flight — for Meerut to Dehradun (148 km)', () => {
@@ -131,5 +131,12 @@ describe('rankOptions', () => {
   it('puts the cheapest first when priority is cheapest', () => {
     const ranked = rankOptions(r.options, 'cheapest');
     expect(ranked[0].costPerPerson).toBe(Math.min(...ranked.map((o) => o.costPerPerson)));
+  });
+});
+
+describe('government bus', () => {
+  it('is not offered on very long trips where roadways buses do not run point to point', () => {
+    const r = planJourney({ from: DELHI, to: MUMBAI, straightKm: 1150, roadKm: 1420, carMinutes: 1500, when });
+    expect(r.options.map((o) => o.mode.id)).not.toContain('govbus');
   });
 });

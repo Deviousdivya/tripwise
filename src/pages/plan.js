@@ -98,6 +98,9 @@ function mapFor(option) {
 function drawOption(option) {
   if (!option) return;
   const { from, to } = state.trip;
+  const g = $('#gmaps');
+  g.hidden = false;
+  g.href = `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lon}&destination=${to.lat},${to.lon}&travelmode=${['metro', 'rrts', 'train', 'govbus', 'bus'].includes(option.mode.id) ? 'transit' : 'driving'}`;
   drawJourney({ from, to, ...mapFor(option) });
 }
 

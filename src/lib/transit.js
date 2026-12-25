@@ -1,5 +1,6 @@
 import transit from '../data/transit-in.json' with { type: 'json' };
 import { METRO, RRTS } from './modes.js';
+import { rrtsChartFare, RRTS_FARE_CHECKED } from './rrts-fares.js';
 import { departuresBetween } from './schedule.js';
 import { haversineKm } from '../utils/geo.js';
 import { addMinutes, isNightHour } from '../utils/time.js';
@@ -49,6 +50,8 @@ export function metroFare(system, km) {
     if (km <= 32) return 54;
     return 64;
   }
+  // Meerut Metro's published fares run from ₹20 to ₹60 across its 21 km line.
+  if (/meerut/i.test(system)) return Math.round(Math.min(60, Math.max(20, 20 + (km - 1) * 2)) / 5) * 5;
   return Math.min(100, Math.round((10 + km * 2.4) / 5) * 5);
 }
 
@@ -59,13 +62,13 @@ export function rrtsFare(km) {
 
 const pathKm = (stops) => stops.slice(1).reduce((sum, s, i) => sum + haversineKm(stops[i], s), 0);
 
-/** Best direct service between the stations near `from` and near `to`, or null. */
-export function findDirect(from, to) {
+/** The best few direct station pairs between the places, best first. */
+export function findDirectCandidates(from, to, limit = 4) {
   const near = nearbyStations(from);
   const far = nearbyStations(to);
-  if (!near.length || !far.length) return null;
+  if (!near.length || !far.length) return [];
   const farBy = new Map(far.map((s) => [s.i, s]));
-  let best = null;
+  const found = new Map(); // service + stations -> best candidate
 
   for (const a of near) {
     for (const svcId of stationsOf.get(a.i) ?? []) {
@@ -82,11 +85,17 @@ export function findDirect(from, to) {
         // Skip rides that barely move you, or that cost more access than they save.
         if (rideKm < 1 || a.km + b.km > rideKm * 1.2) continue;
         const score = a.km + b.km + rideKm / 25;
-        if (!best || score < best.score) best = { svc, from: a, to: b, rideKm, seq, score };
+        const k = `${svcId}|${a.i}|${b.i}`;
+        if (!found.has(k)) found.set(k, { svc, from: a, to: b, rideKm, seq, score });
       }
     }
   }
-  return best;
+  return [...found.values()].sort((x, y) => x.score - y.score).slice(0, limit);
+}
+
+/** Best direct service between the stations near `from` and near `to`, or null. */
+export function findDirect(from, to) {
+  return findDirectCandidates(from, to, 1)[0] ?? null;
 }
 
 function access(km) {
@@ -99,8 +108,26 @@ function access(km) {
  * Metro or RRTS option when one line serves stations near both places directly.
  * Returns an array (zero or one option) so the planner can spread it.
  */
+/** Ticket price for a candidate: the published chart when we have it, otherwise an estimate. */
+function ticketFor(hit) {
+  const chart = hit.svc.mode === 'rrts' ? rrtsChartFare(hit.from.name, hit.to.name) : null;
+  const fare = chart ? chart.standard : hit.svc.mode === 'rrts' ? rrtsFare(hit.rideKm) : metroFare(hit.svc.system, hit.rideKm);
+  return { chart, fare };
+}
+
+/** Pick the pair that is cheapest and quickest overall, counting the trip to and from the stations. */
+export function pickBest(candidates) {
+  const cost = (h) => {
+    const inn = access(h.from.km);
+    const out = access(h.to.km);
+    const minutes = inn.min + out.min + (h.rideKm / PROFILE[h.svc.mode].speedKmh) * 60;
+    return ticketFor(h).fare + inn.cost + out.cost + minutes * 0.6; // ~₹36 per hour of travel
+  };
+  return [...candidates].sort((a, b) => cost(a) - cost(b))[0] ?? null;
+}
+
 export function buildTransitOptions(from, to, when, pax) {
-  const hit = findDirect(from, to);
+  const hit = pickBest(findDirectCandidates(from, to));
   if (!hit) return [];
   const { svc, rideKm, seq } = hit;
   const profile = PROFILE[svc.mode];
@@ -109,7 +136,15 @@ export function buildTransitOptions(from, to, when, pax) {
   const accIn = access(hit.from.km);
   const accOut = access(hit.to.km);
   const rideMin = Math.round((rideKm / profile.speedKmh) * 60 + 2);
-  const fare = svc.mode === 'rrts' ? rrtsFare(rideKm) : metroFare(svc.system, rideKm);
+  // Real published fare where we have one; otherwise a labelled estimate.
+  const chart = svc.mode === 'rrts' ? rrtsChartFare(hit.from.name, hit.to.name) : null;
+  const fare = chart ? chart.standard : svc.mode === 'rrts' ? rrtsFare(rideKm) : metroFare(svc.system, rideKm);
+  const fares = chart
+    ? [
+        { code: 'STD', label: 'Standard coach', fare: chart.standard, comfort: 3 },
+        { code: 'PRM', label: 'Premium coach', fare: chart.premium, comfort: 4 },
+      ]
+    : null;
   const transfer = (accIn.cost + accOut.cost) / Math.min(3, pax);
   const price = fare + transfer;
 
@@ -129,6 +164,7 @@ export function buildTransitOptions(from, to, when, pax) {
       night: isNightHour(arrives),
       price,
       fare,
+      fares,
       transfer,
       title: svc.line,
       system: svc.system,
@@ -155,13 +191,15 @@ export function buildTransitOptions(from, to, when, pax) {
       vehicles: 0,
       costTotal: perPerson * pax,
       costPerPerson: perPerson,
-      costLow: perPerson * 0.9,
-      costHigh: perPerson * 1.15,
+      costLow: chart ? perPerson : perPerson * 0.9,
+      costHigh: chart ? chart.premium + transfer : perPerson * 1.15,
       co2Person: rideKm * mode.co2PerKm,
       comfort: mode.comfort,
       sources: [
         { role: 'Line & stations', name: 'OpenStreetMap rapid-transit data (ODbL)', kind: 'dataset' },
-        { role: 'Fare', name: svc.mode === 'rrts' ? 'Estimated from RRTS per-km fare' : /delhi|noida|rapid metro/i.test(svc.system) ? 'DMRC fare slabs (estimated)' : 'Typical metro fare for the distance (estimated)', kind: 'estimate' },
+        chart
+          ? { role: 'Fare', name: `Published Namo Bharat (NCRTC) station-to-station fare chart, checked ${RRTS_FARE_CHECKED}`, kind: 'dataset' }
+          : { role: 'Fare', name: svc.mode === 'rrts' ? 'Estimated from RRTS per-km fare (pair not in the published chart)' : /delhi|noida|rapid metro/i.test(svc.system) ? 'DMRC distance slabs (published slabs, distance approximate)' : /meerut/i.test(svc.system) ? 'Meerut Metro published fare range ₹20–₹60, scaled by distance (estimated)' : 'Typical metro fare for the distance (estimated)', kind: 'estimate' },
         { role: 'Frequency', name: 'Typical service pattern — check the operator app for today', kind: 'estimate' },
       ],
       line: { system: svc.system, name: svc.line, stations: seq.length },

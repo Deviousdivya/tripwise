@@ -20,6 +20,8 @@ function subtitle(o) {
       return `${l.carrier}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'} · ${l.title}`;
     case 'cab':
       return 'Door to door · leaves when you do';
+    case 'govbus':
+      return 'State roadways · ordinary service';
     default:
       return 'AC coach · typical service pattern';
   }
@@ -31,13 +33,21 @@ export function sourceChips(sources) {
     .join('');
 }
 
+/** Is the fare a published/real figure, or our estimate? Shown beside every price. */
+export function fareBasis(o) {
+  if (o.live) return { cls: 'live', text: 'Live fare' };
+  const f = o.sources.find((s) => s.role.startsWith('Fare'));
+  return f?.kind === 'dataset' ? { cls: 'dataset', text: 'Published fare' } : { cls: 'estimate', text: 'Estimated fare' };
+}
+
 function priceBlock(o) {
   const l = o.leg;
   const price = l.price ?? o.costPerPerson;
   const main = price === 0 ? 'Free' : formatMoney(price);
-  const lines = ['<small>per person</small>'];
+  const basis = fareBasis(o);
+  const lines = ['<small>per person</small>', `<small class="basis ${basis.cls}">${basis.text}</small>`];
   if (o.pax > 1) lines.push(`<small>${formatMoney(l.price != null ? price * o.pax : o.costTotal)} for ${o.pax}</small>`);
-  if (o.mode.id === 'train' && l.fares?.[0]) lines.push(`<small>from ${esc(l.fares[0].label)}</small>`);
+  if (l.fares?.[0]) lines.push(`<small>from ${esc(l.fares[0].label)}</small>`);
   else if (!o.live && o.mode.id !== 'train' && o.costHigh - o.costLow > 1) lines.push(`<small>${formatMoney(o.costLow)} – ${formatMoney(o.costHigh)}</small>`);
   return `<strong>${main}</strong>${lines.join('')}`;
 }
@@ -48,7 +58,7 @@ function legRow(o, l, i) {
     : '';
   let name;
   if (o.mode.id === 'train') name = `<span class="nm">${esc(l.number)} ${esc(l.title)}<small>${esc(l.kind)} · ${esc(l.fromStation.name)} → ${esc(l.toStation.name)}</small>${classes}</span>`;
-  else if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.system)} · ${l.stopsCount} stops</small></span>`;
+  else if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.system)} · ${l.stopsCount} stops</small>${classes}</span>`;
   else if (o.mode.id === 'flight') name = `<span class="nm">${esc(l.carrier)}<small>${esc(l.title)}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'}</small></span>`;
   else name = `<span class="nm">${esc(o.mode.label)}<small>${o.mode.id === 'cab' ? 'Leaves when you do' : 'Typical departure'}</small></span>`;
   return `<tr data-leg="${i}" class="${l === o.leg ? 'on' : ''}" tabindex="0">
@@ -71,7 +81,9 @@ function details(o, ctx) {
   const extras = [];
   if (o.vehicles > 1) extras.push(`Needs ${o.vehicles} vehicles for ${o.pax} people.`);
   if (o.mode.id === 'flight' && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person for airport transfers.`);
-  if ((o.mode.id === 'metro' || o.mode.id === 'rrts') && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person to reach the stations (${o.leg.accessIn.how === 'walk' ? 'walkable' : 'auto-rickshaw'} at the start).`);
+  if ((o.mode.id === 'metro' || o.mode.id === 'rrts') && o.leg.fare != null) {
+    extras.push(`Ticket ${formatMoney(o.leg.fare)}${o.leg.fares ? ' (Standard coach)' : ''}${o.leg.transfer ? ` plus about ${formatMoney(o.leg.transfer)} to reach the stations (${o.leg.accessIn.how === 'walk' ? 'walk' : 'auto-rickshaw'} at the start)` : ''}.`);
+  }
   if (o.mode.id === 'train' && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person for station transfers.`);
   return `<div class="opt-details">
     ${table}

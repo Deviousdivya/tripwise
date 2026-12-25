@@ -68,3 +68,13 @@ describe('relevant modes per route', () => {
     expect(ids(r)).not.toContain('rrts');
   });
 });
+
+describe('station choice', () => {
+  it('returns several candidates and picks the lowest total cost', async () => {
+    const { findDirectCandidates, pickBest } = await import('../src/lib/transit.js');
+    const c = findDirectCandidates(MEERUT, MURADNAGAR);
+    expect(c.length).toBeGreaterThanOrEqual(2);
+    expect(pickBest(c).from.name).toBe('Begumpul');
+    expect(pickBest([])).toBeNull();
+  });
+});

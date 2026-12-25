@@ -1,0 +1,36 @@
+name: Fare watch
+
+# Weekly check that the fares we ship still match the published Namo Bharat (RRTS) fare chart.
+# It never commits anything: when a fare changes it opens an issue so a maintainer can refresh
+# the data with `node scripts/build-fares.mjs` and review the diff.
+on:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  rrts-fares:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare shipped fares with the published chart
+        id: check
+        run: |
+          set +e
+          node scripts/build-fares.mjs --check 2> check.log
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat check.log
+      - name: Open an issue when fares changed
+        if: steps.check.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "RRTS fares changed — refresh src/data/rrts-fares.json" \
+            --body "The weekly fare watch found a difference from the published chart.\n\n\`\`\`\n$(cat check.log)\n\`\`\`\n\nRun \`node scripts/build-fares.mjs\` and review the diff."

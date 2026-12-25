@@ -21,7 +21,9 @@ Plan a journey between any two places in India and compare the **real, trusted w
 | --- | --- | --- |
 | Train numbers, stops, clock times, classes | Indian Railways timetable (DataMeet open dataset) via `api/trains.js` | **Dataset** (real timetable snapshot) |
 | Metro and RRTS lines and stations | OpenStreetMap rapid-transit data (73 lines, 943 stations incl. Delhi–Meerut RapidX) | **Dataset** (ODbL) |
-| Metro and RRTS fares, frequency | Delhi Metro slabs / typical per-km rates | Estimated |
+| RRTS (Namo Bharat) fares | Published NCRTC station-pair fare chart (`src/data/rrts-fares.json`), Standard and Premium | **Dataset**, watched weekly |
+| Other metro fares, metro and RRTS frequency | DMRC distance slabs, Meerut Metro ₹20–₹60 range, typical patterns | Estimated |
+| Government bus fares | UPSRTC notified ordinary tariff (₹1.30/km) inside Uttar Pradesh | **Dataset** in UP, estimated elsewhere |
 | Cities and towns for search | GeoNames, ~7,000 Indian places, offline index | **Dataset** (CC BY 4.0) |
 | Train fares | Calculated from class tariffs and distance | Estimated |
 | Cab and bus distance, time, route | OpenStreetMap routing (OSRM) | **Live** |
@@ -29,7 +31,7 @@ Plan a journey between any two places in India and compare the **real, trusted w
 | Airports and airline routes | OpenFlights, major Indian carriers | **Dataset** (2017 snapshot) |
 | Flight times and fares | Amadeus Self-Service via `api/flights.js` | **Live** when keys are set, otherwise estimated |
 | Place search | Photon, Nominatim fallback | Live |
-| Maps | Esri dark, satellite and OpenStreetMap layers | Live |
+| Maps | OpenFreeMap vector (default), Esri dark and satellite, OpenStreetMap; Open in Google Maps link | Live |
 
 Only relevant modes are shown: metro or RRTS appear when one line directly serves stations near both places; a flight appears only for trips of 250 km or more with an airport within 100 km of both ends and a real airline route; local trains (Passenger / MEMU) cover short hops.
 
@@ -44,7 +46,7 @@ npm test        # unit tests (vitest)
 npm run build   # production build + static route pages in dist/
 ```
 
-Refresh the datasets (rarely needed) with `RAW_DIR=<folder> node scripts/build-data.mjs` (trains, airports), `npm run data:transit` (metro and RRTS from Overpass) and `node scripts/build-places.mjs IN.txt admin1CodesASCII.txt` (GeoNames places).
+Refresh the datasets (rarely needed) with `RAW_DIR=<folder> node scripts/build-data.mjs` (trains, airports), `npm run data:transit` (metro and RRTS from Overpass), `node scripts/build-fares.mjs` (RRTS fare chart; `--check` is what the weekly GitHub Action runs) and `node scripts/build-places.mjs IN.txt admin1CodesASCII.txt` (GeoNames places).
 
 ## Layout
 
