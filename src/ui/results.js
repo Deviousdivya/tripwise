@@ -73,7 +73,9 @@ function details(o, ctx) {
   const extras = [];
   if (o.vehicles > 1) extras.push(`Needs ${o.vehicles} vehicles for ${o.pax} people.`);
   if (o.mode.id === 'flight' && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person for airport transfers.`);
-  if ((o.mode.id === 'metro' || o.mode.id === 'rrts') && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person to reach the stations (${o.leg.accessIn.how === 'walk' ? 'walkable' : 'auto-rickshaw'} at the start).`);
+  if ((o.mode.id === 'metro' || o.mode.id === 'rrts') && o.leg.fare != null) {
+    extras.push(`Ticket ${formatMoney(o.leg.fare)}${o.leg.fares ? ' (Standard coach)' : ''}${o.leg.transfer ? ` plus about ${formatMoney(o.leg.transfer)} to reach the stations (${o.leg.accessIn.how === 'walk' ? 'walk' : 'auto-rickshaw'} at the start)` : ''}.`);
+  }
   if (o.mode.id === 'train' && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person for station transfers.`);
   return `<div class="opt-details">
     ${table}
