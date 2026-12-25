@@ -62,13 +62,13 @@ export function rrtsFare(km) {
 
 const pathKm = (stops) => stops.slice(1).reduce((sum, s, i) => sum + haversineKm(stops[i], s), 0);
 
-/** Best direct service between the stations near `from` and near `to`, or null. */
-export function findDirect(from, to) {
+/** The best few direct station pairs between the places, best first. */
+export function findDirectCandidates(from, to, limit = 4) {
   const near = nearbyStations(from);
   const far = nearbyStations(to);
   if (!near.length || !far.length) return null;
   const farBy = new Map(far.map((s) => [s.i, s]));
-  let best = null;
+  const found = new Map(); // service + stations -> best candidate
 
   for (const a of near) {
     for (const svcId of stationsOf.get(a.i) ?? []) {
@@ -85,11 +85,17 @@ export function findDirect(from, to) {
         // Skip rides that barely move you, or that cost more access than they save.
         if (rideKm < 1 || a.km + b.km > rideKm * 1.2) continue;
         const score = a.km + b.km + rideKm / 25;
-        if (!best || score < best.score) best = { svc, from: a, to: b, rideKm, seq, score };
+        const k = `${svcId}|${a.i}|${b.i}`;
+        if (!found.has(k)) found.set(k, { svc, from: a, to: b, rideKm, seq, score });
       }
     }
   }
-  return best;
+  return [...found.values()].sort((x, y) => x.score - y.score).slice(0, limit);
+}
+
+/** Best direct service between the stations near `from` and near `to`, or null. */
+export function findDirect(from, to) {
+  return findDirectCandidates(from, to, 1)[0] ?? null;
 }
 
 function access(km) {
