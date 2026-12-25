@@ -139,3 +139,8 @@
 
 .gmaps-link { display: block; margin-top: 10px; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
 .gmaps-link:hover { color: #fff; }
+
+.basis { font-weight: 700; letter-spacing: 0.02em; }
+.basis.dataset { color: #4ade80; }
+.basis.live { color: #4ade80; }
+.basis.estimate { color: #fbbf24; }
