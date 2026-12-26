@@ -158,7 +158,11 @@ export function cardHtml(o, ctx, selected, idx = 0) {
 let lastSig = '';
 
 export function skeletons(n = 4) {
-  return Array.from({ length: n }, () => '<div class="skel" aria-hidden="true"></div>').join('');
+  const steps = ['Checking road routes', 'Scanning train timetables', 'Looking up metro and flights', 'Pricing every option'];
+  return (
+    `<div class="loading" role="status"><span class="bar"></span><p>${steps.map((s, i) => `<span style="--k:${i}">${s}…</span>`).join('')}</p></div>` +
+    Array.from({ length: n }, (_, i) => `<div class="skel" aria-hidden="true" style="--i:${i}"></div>`).join('')
+  );
 }
 
 /**

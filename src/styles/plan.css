@@ -235,3 +235,13 @@ body.map-full { overflow: hidden; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgb(123 77 255 / 0); } 100% { box-shadow: 0 0 0 0 rgb(123 77 255 / 0); } }
 .dur .track::after { animation: travel 2.6s ease-in-out infinite alternate; }
 @keyframes travel { from { right: 100%; } to { right: 0; } }
+
+/* ---------- Loading ---------- */
+.loading { padding: 4px 2px 2px; }
+.loading .bar { display: block; height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.1); overflow: hidden; position: relative; }
+.loading .bar::after { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 4px; background: linear-gradient(90deg, var(--purple), var(--live)); animation: load 1.2s ease-in-out infinite; }
+@keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.loading p { position: relative; height: 1.5em; margin-top: 10px; color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; }
+.loading p span { position: absolute; left: 0; opacity: 0; animation: step 6.4s infinite; animation-delay: calc(var(--k) * 1.6s); }
+@keyframes step { 0%, 3% { opacity: 0; transform: translateY(6px); } 6%, 22% { opacity: 1; transform: none; } 25%, 100% { opacity: 0; transform: translateY(-6px); } }
+.skel { animation: shimmer 1.3s infinite linear, rise 0.5s both; animation-delay: 0s, calc(var(--i, 0) * 90ms); }
