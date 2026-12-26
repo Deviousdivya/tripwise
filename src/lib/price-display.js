@@ -11,9 +11,9 @@ import { spreadFor } from './cost.js';
 const TRAIN_SPREAD = [0.95, 1.12];
 const METRO_SPREAD = [0.85, 1.2];
 
-/** Round so ranges read cleanly: ₹5 steps under 500, ₹10 under 5,000, ₹50 above. */
+/** Round so ranges read cleanly: ₹1 under 50, ₹5 under 500, ₹10 under 5,000, ₹50 above. */
 export function niceStep(v) {
-  return v < 500 ? 5 : v < 5000 ? 10 : 50;
+  return v < 50 ? 1 : v < 500 ? 5 : v < 5000 ? 10 : 50;
 }
 export const floorNice = (v) => Math.floor(v / niceStep(v)) * niceStep(v);
 export const ceilNice = (v) => Math.ceil(v / niceStep(v)) * niceStep(v);

@@ -49,6 +49,8 @@ describe('price display', () => {
 
   it('rounds ranges to tidy numbers', () => {
     expect(floorNice(247)).toBe(245);
+    expect(floorNice(10 * 0.95)).toBe(9);
+    expect(ceilNice(10 * 1.12)).toBe(12);
     expect(ceilNice(247)).toBe(250);
     expect(ceilNice(1234)).toBe(1240);
     expect(ceilNice(8123)).toBe(8150);
