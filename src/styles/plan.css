@@ -203,3 +203,7 @@
 .tw-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: #a58bff; }
 .tw-legend i.from { background: #34d399; } .tw-legend i.hub { background: #fbbf24; }
 .leaflet-control-scale-line { background: rgb(18 31 38 / 0.7); color: #cfd8d1; border-color: #cfd8d1; }
+.route-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: route-draw 1.3s ease-out forwards; }
+@keyframes route-draw { to { stroke-dashoffset: 0; } }
+.tw-badge { transform: translate(-50%, -150%); white-space: nowrap; background: #fff; color: #1b2433; font: 700 0.74rem var(--font-body); padding: 4px 10px; border-radius: 999px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.45); }
+@media (prefers-reduced-motion: reduce) { .route-draw { animation: none; stroke-dashoffset: 0; } }

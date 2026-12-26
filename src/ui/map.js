@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 let map;
 let layer;
+let lastBounds;
 
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
 const ESRI_ATTR = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors';
@@ -87,24 +88,58 @@ export function arcPath(a, b, steps = 48) {
   });
 }
 
+let rideFrame = 0;
+
+/** Cumulative-distance walker over a polyline, so a marker can glide along it at constant speed. */
+function walker(path) {
+  const pts = path.map(([lat, lon]) => L.latLng(lat, lon));
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i - 1].distanceTo(pts[i]));
+  const total = cum[cum.length - 1] || 1;
+  return (t) => {
+    const d = t * total;
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < d) i++;
+    const seg = (d - cum[i - 1]) / Math.max(1, cum[i] - cum[i - 1]);
+    const p = pts[i - 1];
+    const q = pts[i];
+    return [p.lat + (q.lat - p.lat) * seg, p.lng + (q.lng - p.lng) * seg];
+  };
+}
+
+/** Midpoint of a path by length, used to anchor the route badge. */
+function midpoint(path) {
+  return walker(path)(0.5);
+}
+
 /**
- * Draw the selected option: a glowing route line, endpoint pins, optional hub
- * pins (stations or airports) with the access legs to them, and faint alternatives.
+ * Draw the selected option: a glowing route line that draws itself, a small vehicle that rides along
+ * it, endpoint pins, optional hub pins (stations or airports) with the access legs to them, every
+ * intermediate stop for metro and RRTS, a distance and time badge, and faint alternatives.
  */
-export function drawJourney({ from, to, path, alternatives = [], dashed = false, hubs = [] }) {
+export function drawJourney({ from, to, path, alternatives = [], dashed = false, hubs = [], stops = [], badge = '', colour = '#b9a4ff' }) {
+  cancelAnimationFrame(rideFrame);
   layer.clearLayers();
   for (const alt of alternatives) L.polyline(alt, { color: '#8aa0a8', weight: 4, opacity: 0.45 }).addTo(layer);
 
   const line = path ?? [[from.lat, from.lon], [to.lat, to.lon]];
   L.polyline(line, { color: '#7b4dff', weight: 14, opacity: 0.22, lineCap: 'round' }).addTo(layer);
   const main = L.polyline(line, {
-    color: '#b9a4ff',
+    color: colour,
     weight: 4.5,
     opacity: 1,
     dashArray: dashed ? '2 10' : null,
     lineCap: 'round',
     lineJoin: 'round',
+    className: dashed ? '' : 'route-draw',
   }).addTo(layer);
+  main.getElement()?.setAttribute('pathLength', '1');
+
+  for (const st of stops.slice(1, -1)) {
+    L.circleMarker([st.lat, st.lon], { radius: 4, color: '#fff', weight: 2, fillColor: colour, fillOpacity: 1 })
+      .bindTooltip(st.name, { direction: 'top', className: 'tw-tip' })
+      .addTo(layer);
+  }
 
   for (const h of hubs) {
     const near = h.near === 'from' ? from : to;
@@ -114,9 +149,32 @@ export function drawJourney({ from, to, path, alternatives = [], dashed = false,
   pin([from.lat, from.lon], 'from', from.label).addTo(layer);
   pin([to.lat, to.lon], 'to', to.label).addTo(layer);
 
+  if (badge) {
+    L.marker(midpoint(line), {
+      icon: L.divIcon({ className: '', html: `<div class="tw-badge">${badge}</div>`, iconSize: [0, 0] }),
+      interactive: false,
+      keyboard: false,
+    }).addTo(layer);
+  }
+
+  // A vehicle dot glides from start to end and loops, unless the user prefers reduced motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && line.length > 1) {
+    const at = walker(line);
+    const rider = L.circleMarker(at(0), { radius: 7, color: '#fff', weight: 3, fillColor: colour, fillOpacity: 1, interactive: false }).addTo(layer);
+    const start = performance.now();
+    const cycle = 7000;
+    const tick = (now) => {
+      const t = ((now - start) % cycle) / cycle;
+      rider.setLatLng(at(t < 0.1 ? 0 : (t - 0.1) / 0.9));
+      rideFrame = requestAnimationFrame(tick);
+    };
+    rideFrame = requestAnimationFrame(tick);
+  }
+
   const bounds = L.latLngBounds(line).extend([from.lat, from.lon]).extend([to.lat, to.lon]);
   for (const h of hubs) bounds.extend([h.lat, h.lon]);
-  map.fitBounds(bounds.pad(0.18), { maxZoom: 13 });
+  lastBounds = bounds;
+  map.fitBounds(bounds.pad(0.18), { maxZoom: 13, animate: true, duration: 0.8 });
   return main;
 }
 
