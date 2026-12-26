@@ -3,6 +3,7 @@ import { bookingLink } from '../lib/booking.js';
 import { formatClock, formatCo2, formatDay, formatDistance, formatDuration, formatMoney } from '../utils/format.js';
 import { MODE_ICON, icon } from './icons.js';
 import { fareBasis, legPrice } from '../lib/price-display.js';
+import { countUp } from './motion.js';
 
 export { fareBasis };
 
@@ -123,12 +124,12 @@ function details(o, ctx) {
   </div>`;
 }
 
-export function cardHtml(o, ctx, selected) {
+export function cardHtml(o, ctx, selected, idx = 0) {
   const l = o.leg;
   const nextDay = l.arrives.toDateString() !== l.leaveAt.toDateString();
   const kind = MODE_ICON[o.mode.id];
   return `
-    <article class="opt${selected ? ' selected' : ''}" data-id="${o.mode.id}">
+    <article class="opt${selected ? ' selected' : ''}" data-id="${o.mode.id}" style="--i:${idx}">
       <div class="opt-main" data-select tabindex="0" role="button" aria-expanded="${selected}" aria-label="${esc(o.mode.label)}, ${formatDuration(l.totalMin)}, ${moneyRange(legPrice(o))} per person">
         <div class="opt-mode">
           <span class="mode-badge">${icon(kind, { size: 24 })}</span>
@@ -154,6 +155,8 @@ export function cardHtml(o, ctx, selected) {
     </article>`;
 }
 
+let lastSig = '';
+
 export function skeletons(n = 4) {
   return Array.from({ length: n }, () => '<div class="skel" aria-hidden="true"></div>').join('');
 }
@@ -168,14 +171,24 @@ export function renderResults(container, options, ctx, selectedId, onSelect, onR
     container.onclick = (e) => e.target.closest('[data-reset]') && onReset();
     return;
   }
+  // Cards stagger in only when the set of options changes, never when one is merely selected.
+  const sig = options.map((o) => o.mode.id).join();
+  const entering = sig !== lastSig;
+  lastSig = sig;
   const paint = () => {
-    container.innerHTML = options.map((o) => cardHtml(o, ctx, o.mode.id === selectedId)).join('');
+    container.innerHTML = options.map((o, i) => cardHtml(o, ctx, o.mode.id === selectedId, i)).join('');
   };
   paint();
+  if (entering) {
+    container.classList.add('enter');
+    container.querySelectorAll('[data-count]').forEach((el) => countUp(el));
+    setTimeout(() => container.classList.remove('enter'), 900);
+  }
 
   const select = (id) => {
     selectedId = id;
     paint();
+    container.querySelector('.opt.selected .opt-details')?.classList.add('pop');
     onSelect(options.find((o) => o.mode.id === id));
   };
 

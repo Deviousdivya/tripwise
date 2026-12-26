@@ -218,3 +218,20 @@ body.map-full { overflow: hidden; }
 .tw-popup .leaflet-popup-tip { background: #1d2b36; }
 .tw-popup a { color: #c4b5fd; font-weight: 600; }
 .tw-popup .leaflet-popup-content { font-size: 0.82rem; line-height: 1.5; }
+
+/* ---------- Card motion ---------- */
+.results.enter .opt { animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.opt { transition: border-color 0.2s, background 0.2s, transform 0.25s, box-shadow 0.25s; }
+.opt:not(.selected):hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgb(0 0 0 / 0.3); }
+.opt-details.pop { animation: expand 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; transform-origin: top; }
+@keyframes expand { from { opacity: 0; transform: translateY(-8px) scaleY(0.96); } to { opacity: 1; transform: none; } }
+.mode-badge { transition: transform 0.3s, background 0.3s; }
+.opt:hover .mode-badge, .opt.selected .mode-badge { transform: rotate(-6deg) scale(1.06); background: linear-gradient(135deg, var(--purple), #9b7bff); color: #fff; }
+.opt[data-id='rrts'] .mode-badge, .opt[data-id='metro'] .mode-badge { background: rgb(52 211 153 / 0.22); color: #6ee7b7; }
+.opt[data-id='flight'] .mode-badge { background: rgb(56 189 248 / 0.22); color: #7dd3fc; }
+.opt[data-id='govbus'] .mode-badge { background: rgb(251 191 36 / 0.2); color: #fcd34d; }
+.opt[data-id='bus'] .mode-badge { background: rgb(244 114 182 / 0.2); color: #f9a8d4; }
+.tag-best { box-shadow: 0 0 0 0 rgb(123 77 255 / 0.7); animation: pulse 2.4s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 9px rgb(123 77 255 / 0); } 100% { box-shadow: 0 0 0 0 rgb(123 77 255 / 0); } }
+.dur .track::after { animation: travel 2.6s ease-in-out infinite alternate; }
+@keyframes travel { from { right: 100%; } to { right: 0; } }
