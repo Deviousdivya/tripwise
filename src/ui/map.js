@@ -71,7 +71,12 @@ const pin = (latlng, kind, label) =>
   L.marker(latlng, {
     icon: L.divIcon({ className: '', html: `<div class="tw-pin ${kind}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }),
     keyboard: false,
-  }).bindTooltip(label, { direction: 'top', offset: [0, -10], className: 'tw-tip' });
+  })
+    .bindTooltip(label, { direction: 'top', offset: [0, -10], className: 'tw-tip' })
+    .bindPopup(
+      `<strong>${label}</strong><br><a href="https://www.google.com/maps/search/?api=1&query=${latlng[0]},${latlng[1]}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a> · <a href="https://www.openstreetmap.org/?mlat=${latlng[0]}&mlon=${latlng[1]}#map=16/${latlng[0]}/${latlng[1]}" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>`,
+      { className: 'tw-popup' },
+    );
 
 /** Great-circle-looking curve between two points, for flights. */
 export function arcPath(a, b, steps = 48) {

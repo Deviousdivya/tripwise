@@ -214,3 +214,7 @@
 .tw-apt { width: 34px; text-align: center; font: 800 0.66rem var(--font-body); letter-spacing: 0.04em; color: #1b2433; background: #fbbf24; border-radius: 6px; padding: 2px 0; border: 1.5px solid #fff; box-shadow: 0 4px 12px rgb(0 0 0 / 0.5); }
 .map-col.full { position: fixed; inset: 0; z-index: 3000; height: 100vh; border-radius: 0; border: 0; }
 body.map-full { overflow: hidden; }
+.tw-popup .leaflet-popup-content-wrapper { background: #1d2b36; color: var(--ink); border-radius: 14px; border: 1px solid rgb(255 255 255 / 0.2); }
+.tw-popup .leaflet-popup-tip { background: #1d2b36; }
+.tw-popup a { color: #c4b5fd; font-weight: 600; }
+.tw-popup .leaflet-popup-content { font-size: 0.82rem; line-height: 1.5; }
