@@ -144,3 +144,30 @@
 .basis.dataset { color: #4ade80; }
 .basis.live { color: #4ade80; }
 .basis.estimate { color: #fbbf24; }
+
+/* ---------- Train list: every train with a fare for every class ---------- */
+.train-list { display: grid; gap: 12px; }
+.train { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: rgb(255 255 255 / 0.04); cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; animation: rise 0.45s both; animation-delay: calc(var(--i, 0) * 35ms); }
+.train:hover { border-color: var(--purple-300); background: rgb(255 255 255 / 0.08); transform: translateY(-2px); }
+.train.on { border-color: var(--purple-300); background: rgb(123 77 255 / 0.2); }
+.t-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.t-no { font-family: var(--font-head); font-weight: 700; color: var(--purple-300); font-size: 0.9rem; }
+.kind-chip { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 9px; border-radius: 999px; background: rgb(94 234 212 / 0.14); color: var(--live); }
+.t-times { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; margin: 10px 0 4px; }
+.t-times b { font-family: var(--font-head); font-size: 1.2rem; display: block; }
+.t-times small { color: var(--muted); font-size: 0.72rem; display: block; max-width: 190px; }
+.t-times > div:last-child { text-align: right; }
+.t-times > div:last-child small { margin-left: auto; }
+.t-dur { text-align: center; }
+.t-dur span { font-size: 0.78rem; font-weight: 600; color: var(--purple-300); }
+.t-dur i { display: block; height: 2px; background: linear-gradient(90deg, var(--purple-300), var(--live)); margin-top: 4px; border-radius: 2px; }
+.t-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.76rem; color: var(--muted); margin-bottom: 10px; }
+.t-fares { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.fare-cell { display: grid; gap: 1px; padding: 8px 10px; border-radius: 12px; background: rgb(0 0 0 / 0.22); border: 1px solid var(--line); }
+.fare-cell .code { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; color: var(--purple-300); }
+.fare-cell .lbl { font-size: 0.7rem; color: var(--muted); }
+.fare-cell strong { font-family: var(--font-head); font-size: 0.95rem; white-space: nowrap; }
+.opt-price .extra { color: var(--ink-soft); }
+.opt-price strong.range { font-size: 1.35rem; }
+.basis.tariff { color: #fbbf24; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

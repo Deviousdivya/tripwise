@@ -45,6 +45,7 @@ export function buildTrainOption(trains, when, pax) {
       night: isNightHour(arrives),
       price: fares[0].fare + transfer,
       transfer,
+      rideMin: t.durationMin,
       title: t.name,
       number: t.number,
       kind: t.kind,

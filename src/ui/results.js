@@ -54,27 +54,56 @@ function priceBlock(o) {
   return `<strong class="${p.exact ? 'exact' : 'range'}" data-count>${moneyRange(p)}</strong>${lines.join('')}`;
 }
 
+function classCells(o, fares) {
+  return fares
+    .map((f) => {
+      const r = rangeOf(o, f.fare);
+      return `<div class="fare-cell"><span class="code">${esc(f.code)}</span><span class="lbl">${esc(f.label)}</span><strong>${moneyRange({ ...r, exact: r.low === r.high })}</strong></div>`;
+    })
+    .join('');
+}
+
+/** One train: number, name, times, duration, stations and a fare for every class it offers. */
+function trainRow(o, l, i) {
+  const door = formatDuration(l.totalMin);
+  return `<div class="train${l === o.leg ? ' on' : ''}" data-leg="${i}" tabindex="0" role="button" aria-pressed="${l === o.leg}" style="--i:${i}">
+    <div class="t-head"><span class="t-no">${esc(l.number)}</span><b>${esc(l.title)}</b><span class="kind-chip">${esc(l.kind)}</span></div>
+    <div class="t-times">
+      <div><b>${formatClock(l.vehicleDeparts)}</b><small>${esc(l.fromStation.name)} (${esc(l.fromStation.code)}) · ${formatDay(l.vehicleDeparts)}</small></div>
+      <div class="t-dur"><span>${formatDuration(l.rideMin)}</span><i></i></div>
+      <div><b>${formatClock(l.arrives)}</b><small>${esc(l.toStation.name)} (${esc(l.toStation.code)}) · ${formatDay(l.arrives)}</small></div>
+    </div>
+    <div class="t-meta"><span>${formatDistance(l.km)}</span><span>Door to door ${door}</span>${l.night ? '<span class="flag">Arrives at night</span>' : ''}</div>
+    <div class="t-fares">${classCells(o, l.fares)}</div>
+  </div>`;
+}
+
 function legRow(o, l, i) {
   const classes = l.fares
     ? `<div class="cls">${l.fares.map((f) => `<span>${esc(f.code)} ${formatMoney(f.fare)}</span>`).join('')}</div>`
     : '';
   let name;
-  if (o.mode.id === 'train') name = `<span class="nm">${esc(l.number)} ${esc(l.title)}<small>${esc(l.kind)} · ${esc(l.fromStation.name)} → ${esc(l.toStation.name)}</small>${classes}</span>`;
-  else if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.system)} · ${l.stopsCount} stops</small>${classes}</span>`;
+  if (o.mode.id === 'metro' || o.mode.id === 'rrts') name = `<span class="nm">${esc(l.title)}<small>${esc(l.system)} · ${l.stopsCount} stops</small>${classes}</span>`;
   else if (o.mode.id === 'flight') name = `<span class="nm">${esc(l.carrier)}<small>${esc(l.title)}${l.stops ? ` · ${l.stops} stop` : ' · Non-stop'}</small></span>`;
   else name = `<span class="nm">${esc(o.mode.label)}<small>${o.mode.id === 'cab' ? 'Leaves when you do' : 'Typical departure'}</small></span>`;
+  const p = legPrice(o, l);
   return `<tr data-leg="${i}" class="${l === o.leg ? 'on' : ''}" tabindex="0">
     <td>${formatClock(l.vehicleDeparts)}<small class="nm"><small>${formatDay(l.vehicleDeparts)}</small></small></td>
     <td>${formatClock(l.arrives)}</td>
     <td>${formatDuration(l.totalMin)}</td>
     <td>${name}</td>
-    <td class="pr">${formatMoney(l.price ?? o.costPerPerson)}</td>
+    <td class="pr">${moneyRange(p)}</td>
   </tr>`;
 }
 
 function details(o, ctx) {
   const book = bookingLink(o, ctx.trip.from, ctx.trip.to);
-  const showTable = o.legs.length > 1 || ['train', 'flight', 'metro', 'rrts'].includes(o.mode.id);
+  const isTrain = o.mode.id === 'train';
+  const showTable = !isTrain && (o.legs.length > 1 || ['flight', 'metro', 'rrts'].includes(o.mode.id));
+  const trainList = isTrain
+    ? `<div class="train-list" role="list" aria-label="All trains on this route">${o.legs.map((l, i) => trainRow(o, l, i)).join('')}</div>
+       <p class="detail-note">Showing ${o.legs.length} train${o.legs.length > 1 ? 's' : ''} that run between stations near both places. Every fare is an estimated range from the Indian Railways class tariffs; seat availability, Tatkal and the exact fare are on IRCTC.</p>`
+    : '';
   const table = showTable
     ? `<div class="legs-wrap"><table class="legs"><thead><tr><th>Departs</th><th>Arrives</th><th>Door to door</th><th>Service</th><th>Per person</th></tr></thead><tbody>${o.legs
         .map((l, i) => legRow(o, l, i))
@@ -88,7 +117,7 @@ function details(o, ctx) {
   }
   if (o.mode.id === 'train' && o.leg.transfer) extras.push(`Includes about ${formatMoney(o.leg.transfer)} per person for station transfers.`);
   return `<div class="opt-details">
-    ${table}
+    ${table}${trainList}
     <p class="detail-note">${esc(o.mode.note)} ${extras.join(' ')}</p>
     <a class="book" href="${esc(book.url)}" target="_blank" rel="noopener noreferrer">${esc(book.label)} ${icon('external', { size: 16 })}</a>
   </div>`;
