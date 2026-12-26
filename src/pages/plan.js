@@ -3,7 +3,7 @@ import { $ } from '../utils/dom.js';
 import { haversineKm } from '../utils/geo.js';
 import { planJourney } from '../lib/planner.js';
 import { rankOptions } from '../lib/ranking.js';
-import { DEFAULT_FILTERS, SORTS, applyFilters, filterBounds, sortOptions } from '../lib/filters.js';
+import { DEFAULT_FILTERS, SORTS, applyFilters, filterBounds, legKey, sortOptions } from '../lib/filters.js';
 import { saveRecent } from '../lib/storage.js';
 import { decodeTrip, encodeTrip } from '../lib/share.js';
 import { getRoutes, getTrains } from '../lib/prefetch.js';
@@ -11,7 +11,8 @@ import { flightPairs } from '../lib/flights.js';
 import { fetchLiveFlights } from '../services/flights.js';
 import { arcPath, drawJourney, initMap, resizeMap } from '../ui/map.js';
 import { hydrateIcons, initSearchForm } from '../ui/search-form.js';
-import { renderFilters } from '../ui/filters-ui.js';
+import { renderActiveChips, renderFilters } from '../ui/filters-ui.js';
+import { renderModeTabs } from '../ui/mode-tabs.js';
 import { renderResults, skeletons } from '../ui/results.js';
 import { renderSummary } from '../ui/summary.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
@@ -34,8 +35,9 @@ const state = {
   trip: null,
   ranked: [],
   routes: {},
-  filters: { ...DEFAULT_FILTERS, modes: [] },
+  filters: { ...DEFAULT_FILTERS, modes: [], windows: [], classes: [], kinds: [] },
   selectedId: null,
+  picks: {},
   mapReady: false,
 };
 
@@ -107,17 +109,23 @@ function drawOption(option) {
 /** Re-apply filters and sort to the fetched options and repaint the list. */
 function refresh({ rebuild = false } = {}) {
   const f = state.filters;
-  const visible = sortOptions(applyFilters(state.ranked, f), f.sort);
+  const visible = sortOptions(applyFilters(state.ranked, f, state.picks), f.sort);
   sortEl.value = f.sort;
   $('#count').textContent = `${visible.length} of ${state.ranked.length} options`;
 
+  const labels = Object.fromEntries(state.ranked.map((o) => [o.mode.id, o.mode.label]));
+  renderActiveChips($('#active-chips'), f, labels, (opts) => refresh(opts));
+  renderModeTabs($('#mode-tabs'), state.ranked, f, (opts) => refresh(opts));
+
   if (rebuild) {
+    const keep = $('#filters').scrollTop;
     renderFilters($('#filters'), {
       options: state.ranked,
       bounds: filterBounds(state.ranked),
       state: f,
       onChange: (opts) => refresh(opts),
     });
+    $('#filters').scrollTop = keep;
   }
 
   if (!visible.some((o) => o.mode.id === state.selectedId)) state.selectedId = visible[0]?.mode.id ?? null;
@@ -128,10 +136,11 @@ function refresh({ rebuild = false } = {}) {
     state.selectedId,
     (option) => {
       state.selectedId = option.mode.id;
+      state.picks[option.mode.id] = legKey(option.leg);
       drawOption(option);
     },
     () => {
-      state.filters = { ...DEFAULT_FILTERS, sort: f.sort, modes: [] };
+      state.filters = { ...DEFAULT_FILTERS, sort: f.sort, modes: [], windows: [], classes: [], kinds: [] };
       refresh({ rebuild: true });
     },
   );
@@ -186,13 +195,14 @@ async function runSearch(input) {
       $('#results').innerHTML = '';
       return setStatus('No transport option found for that trip. Try a different time or place.', true);
     }
-    const keepFilters = first ? { ...DEFAULT_FILTERS, sort: 'recommended', modes: [] } : state.filters;
+    const keepFilters = first ? { ...DEFAULT_FILTERS, sort: 'recommended', modes: [], windows: [], classes: [], kinds: [] } : state.filters;
     Object.assign(state, {
       trip,
       routes: data.routes,
       ranked: rankOptions(options, 'balanced'),
       filters: keepFilters,
       selectedId: first ? null : state.selectedId,
+      picks: first ? {} : state.picks,
     });
     renderSummary($('#summary'), { trip, straightKm, car, ranked: state.ranked, onShare: shareLink });
     refresh({ rebuild: true });
