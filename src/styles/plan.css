@@ -257,3 +257,13 @@ body.map-full { overflow: hidden; }
 .pick b { display: block; font-family: var(--font-head); font-size: 0.98rem; line-height: 1.25; }
 .pick span:not(.pk-ico) { font-size: 0.8rem; color: var(--ink-soft); }
 .picks .pill { align-self: center; }
+
+/* ---------- Layout fixes: long train names, duration column ---------- */
+.opt-mode > div { min-width: 0; }
+.sub { max-width: 100%; }
+.opt-main { grid-template-columns: minmax(0, 1fr) minmax(150px, auto); }
+.t-times { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.t-dur { min-width: 74px; }
+.t-dur span { white-space: nowrap; display: block; }
+.t-head b { font-size: 0.98rem; }
+.t-times small { max-width: none; }
