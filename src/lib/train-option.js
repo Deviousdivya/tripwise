@@ -6,11 +6,11 @@ const MIN_PER_ACCESS_KM = 2.2; // road time to or from a station
 const STATION_BUFFER_MIN = 25; // be at the station before departure
 const ARRIVAL_BUFFER_MIN = 10;
 const TRANSFER_RUPEES_PER_KM = 12; // cab to/from the station, shared by up to 4
-const MAX_LEGS = 8;
+const MAX_LEGS = 40; // show every train that serves the route, not just the next few
 
 const SOURCES = [
   { role: 'Schedule', name: 'Indian Railways timetable (DataMeet open data)', kind: 'dataset' },
-  { role: 'Fare', name: 'Estimated from Indian Railways class tariffs', kind: 'estimate' },
+  { role: 'Fare', name: 'Estimated range from Indian Railways class tariffs (dynamic pricing, Tatkal and catering excluded)', kind: 'estimate' },
   { role: 'Seats & running days', name: 'Confirm on IRCTC', kind: 'estimate' },
 ];
 
@@ -59,6 +59,7 @@ export function buildTrainOption(trains, when, pax) {
   legs.sort((a, b) => a.vehicleDeparts - b.vehicleDeparts);
   const shown = legs.slice(0, MAX_LEGS);
   const cheapest = Math.min(...shown.map((l) => l.price));
+  const classCodes = [...new Set(shown.flatMap((l) => l.fares.map((f) => f.code)))];
   const best = shown[0];
   const hasAc = best.fares.some((f) => f.comfort >= 4);
 
@@ -77,6 +78,7 @@ export function buildTrainOption(trains, when, pax) {
     costHigh: Math.max(...shown.flatMap((l) => l.fares.map((f) => f.fare))),
     co2Person: best.km * TRAIN.co2PerKm,
     comfort: hasAc ? 4 : 2,
+    classCodes,
     sources: SOURCES,
   };
 }
