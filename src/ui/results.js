@@ -183,7 +183,7 @@ export function renderResults(container, options, ctx, selectedId, onSelect, onR
     const card = e.target.closest('.opt');
     if (!card || e.target.closest('.book')) return;
     const option = options.find((o) => o.mode.id === card.dataset.id);
-    const row = e.target.closest('tr[data-leg]');
+    const row = e.target.closest('[data-leg]');
     if (row) {
       option.leg = option.legs[Number(row.dataset.leg)];
       return select(option.mode.id);
@@ -191,7 +191,7 @@ export function renderResults(container, options, ctx, selectedId, onSelect, onR
     if (e.target.closest('[data-select]')) select(option.mode.id);
   };
   container.onkeydown = (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-select], tr[data-leg]')) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-select], [data-leg]')) {
       e.preventDefault();
       e.target.click();
     }
