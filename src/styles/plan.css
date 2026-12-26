@@ -245,3 +245,15 @@ body.map-full { overflow: hidden; }
 .loading p span { position: absolute; left: 0; opacity: 0; animation: step 6.4s infinite; animation-delay: calc(var(--k) * 1.6s); }
 @keyframes step { 0%, 3% { opacity: 0; transform: translateY(6px); } 6%, 22% { opacity: 1; transform: none; } 25%, 100% { opacity: 0; transform: translateY(-6px); } }
 .skel { animation: shimmer 1.3s infinite linear, rise 0.5s both; animation-delay: 0s, calc(var(--i, 0) * 90ms); }
+
+/* ---------- Summary picks ---------- */
+.picks { align-items: stretch; }
+.pick { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border-radius: 16px; background: rgb(255 255 255 / 0.07); border: 1px solid var(--line); transition: transform 0.25s, border-color 0.25s; }
+.pick:hover { transform: translateY(-2px); border-color: var(--purple-300); }
+.pick .pk-ico { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: rgb(123 77 255 / 0.3); color: #d8ccff; }
+.pick.cheap .pk-ico { background: rgb(94 234 212 / 0.2); color: var(--live); }
+.pick.fast .pk-ico { background: rgb(252 211 77 / 0.2); color: var(--estimate); }
+.pick small { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
+.pick b { display: block; font-family: var(--font-head); font-size: 0.98rem; line-height: 1.25; }
+.pick span:not(.pk-ico) { font-size: 0.8rem; color: var(--ink-soft); }
+.picks .pill { align-self: center; }

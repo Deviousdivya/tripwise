@@ -1,6 +1,8 @@
 import { esc } from '../utils/dom.js';
 import { formatDay, formatDistance, formatDuration, formatMoney } from '../utils/format.js';
 import { icon } from './icons.js';
+import { legPrice } from '../lib/price-display.js';
+import { moneyRange } from './results.js';
 
 const city = (p) => esc(p.label.split(',')[0]);
 
@@ -8,9 +10,14 @@ const city = (p) => esc(p.label.split(',')[0]);
 export function renderSummary(el, { trip, straightKm, car, ranked, onShare }) {
   const cheapest = ranked.find((o) => o.tags.includes('Cheapest'));
   const fastest = ranked.find((o) => o.tags.includes('Fastest'));
-  const picks = [];
-  if (cheapest) picks.push(`<span class="pill good">${icon('rupee', { size: 14 })}Cheapest: ${esc(cheapest.mode.label)} · ${formatMoney(cheapest.costPerPerson)}</span>`);
-  if (fastest) picks.push(`<span class="pill">${icon('zap', { size: 14 })}Fastest: ${esc(fastest.mode.label)} · ${formatDuration(fastest.leg.totalMin)}</span>`);
+  const best = ranked[0];
+  const tile = (cls, ic, label, o, value) =>
+    o ? `<div class="pick ${cls}"><span class="pk-ico">${icon(ic, { size: 18 })}</span><div><small>${label}</small><b>${esc(o.mode.label)}</b><span>${value}</span></div></div>` : '';
+  const picks = [
+    tile('best', 'sparkles', 'Best overall', best, `${moneyRange(legPrice(best))} · ${formatDuration(best.leg.totalMin)}`),
+    cheapest && cheapest !== best ? tile('cheap', 'rupee', 'Cheapest', cheapest, moneyRange(legPrice(cheapest))) : '',
+    fastest && fastest !== best ? tile('fast', 'zap', 'Fastest', fastest, formatDuration(fastest.leg.totalMin)) : '',
+  ];
   picks.push(
     car
       ? `<span class="pill good">${icon('shield', { size: 14 })}Live road routing</span>`
