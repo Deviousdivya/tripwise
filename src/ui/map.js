@@ -37,14 +37,18 @@ async function vectorLayer() {
 export function initMap(el) {
   map = L.map(el, { zoomControl: false, scrollWheelZoom: true, worldCopyJump: true }).setView([22.5, 79], 4);
   const layers = baseLayers();
-  layers.Dark.addTo(map); // shown at once; swapped for the sharper vector map when it has loaded
+  const saved = (() => { try { return localStorage.getItem('tw-basemap'); } catch { return null; } })();
+  const chosen = saved && layers[saved] ? saved : 'Dark';
+  layers[chosen].addTo(map); // shown at once; swapped for the sharper vector map when it has loaded
+  map.on('baselayerchange', (e) => { try { localStorage.setItem('tw-basemap', e.name); } catch {} });
   const control = L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(map);
   vectorLayer()
     .then((hd) => {
-      if (!map.hasLayer(layers.Dark)) return; // the user already picked a layer
-      map.removeLayer(layers.Dark);
-      hd.addTo(map);
       control.addBaseLayer(hd, 'HD vector');
+      const wantsHd = saved === 'HD vector' || (!saved && map.hasLayer(layers.Dark));
+      if (!wantsHd) return;
+      for (const l of Object.values(layers)) map.removeLayer(l);
+      hd.addTo(map);
     })
     .catch(() => {});
   L.control.zoom({ position: 'bottomright' }).addTo(map);
