@@ -18,8 +18,10 @@ import { renderResults, skeletons } from '../ui/results.js';
 import { renderSummary } from '../ui/summary.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
+import { initMotion } from '../ui/motion.js';
 
 hydrateIcons();
+initMotion();
 
 const statusEl = $('#status');
 const setStatus = (msg, isError = false) => {
