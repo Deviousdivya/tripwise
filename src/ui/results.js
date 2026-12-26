@@ -2,6 +2,9 @@ import { esc } from '../utils/dom.js';
 import { bookingLink } from '../lib/booking.js';
 import { formatClock, formatCo2, formatDay, formatDistance, formatDuration, formatMoney } from '../utils/format.js';
 import { MODE_ICON, icon } from './icons.js';
+import { fareBasis, legPrice } from '../lib/price-display.js';
+
+export { fareBasis };
 
 const tagClass = (t) => `tag-${t.split(' ')[0].toLowerCase()}`;
 const stars = (n) =>
@@ -33,23 +36,22 @@ export function sourceChips(sources) {
     .join('');
 }
 
-/** Is the fare a published/real figure, or our estimate? Shown beside every price. */
-export function fareBasis(o) {
-  if (o.live) return { cls: 'live', text: 'Live fare' };
-  const f = o.sources.find((s) => s.role.startsWith('Fare'));
-  return f?.kind === 'dataset' ? { cls: 'dataset', text: 'Published fare' } : { cls: 'estimate', text: 'Estimated fare' };
+/** "₹90" for an exact fare, "₹180 – ₹240" for an estimate. */
+export function moneyRange(p) {
+  return p.exact || p.low === p.high ? formatMoney(p.low) : `${formatMoney(p.low)} – ${formatMoney(p.high)}`;
 }
 
 function priceBlock(o) {
-  const l = o.leg;
-  const price = l.price ?? o.costPerPerson;
-  const main = price === 0 ? 'Free' : formatMoney(price);
-  const basis = fareBasis(o);
-  const lines = ['<small>per person</small>', `<small class="basis ${basis.cls}">${basis.text}</small>`];
-  if (o.pax > 1) lines.push(`<small>${formatMoney(l.price != null ? price * o.pax : o.costTotal)} for ${o.pax}</small>`);
-  if (l.fares?.[0]) lines.push(`<small>from ${esc(l.fares[0].label)}</small>`);
-  else if (!o.live && o.mode.id !== 'train' && o.costHigh - o.costLow > 1) lines.push(`<small>${formatMoney(o.costLow)} – ${formatMoney(o.costHigh)}</small>`);
-  return `<strong>${main}</strong>${lines.join('')}`;
+  const p = legPrice(o);
+  const train = o.mode.id === 'train';
+  const lines = [`<small class="basis ${p.basis.cls}">${p.basis.text}</small>`, `<small>${train ? 'cheapest seat, per person' : 'per person'}</small>`];
+  if (p.extra > 0) lines.push(`<small class="extra">+ about ${formatMoney(p.extra)} to reach the ${o.mode.id === 'flight' ? 'airport' : 'station'}</small>`);
+  if (o.pax > 1) {
+    const t = { low: p.low * o.pax, high: p.high * o.pax };
+    lines.push(`<small>${moneyRange({ ...p, ...t })} for ${o.pax}</small>`);
+  }
+  if (o.leg.fares?.[0]) lines.push(`<small>${esc(o.leg.fares[0].label)}${o.leg.fares.length > 1 ? ` · ${o.leg.fares.length} classes` : ''}</small>`);
+  return `<strong class="${p.exact ? 'exact' : 'range'}" data-count>${moneyRange(p)}</strong>${lines.join('')}`;
 }
 
 function legRow(o, l, i) {
@@ -98,7 +100,7 @@ export function cardHtml(o, ctx, selected) {
   const kind = MODE_ICON[o.mode.id];
   return `
     <article class="opt${selected ? ' selected' : ''}" data-id="${o.mode.id}">
-      <div class="opt-main" data-select tabindex="0" role="button" aria-expanded="${selected}" aria-label="${esc(o.mode.label)}, ${formatDuration(l.totalMin)}, ${formatMoney(l.price ?? o.costPerPerson)} per person">
+      <div class="opt-main" data-select tabindex="0" role="button" aria-expanded="${selected}" aria-label="${esc(o.mode.label)}, ${formatDuration(l.totalMin)}, ${moneyRange(legPrice(o))} per person">
         <div class="opt-mode">
           <span class="mode-badge">${icon(kind, { size: 24 })}</span>
           <div><h3>${esc(o.mode.label)}</h3><p class="sub">${esc(subtitle(o))}</p></div>
