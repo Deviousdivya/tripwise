@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { addMapTools } from './map-tools.js';
 
 let map;
 let layer;
@@ -49,6 +50,7 @@ export function initMap(el) {
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addTo(map);
   addLegend(map);
+  addMapTools(map, () => lastBounds);
   layer = L.layerGroup().addTo(map);
   return map;
 }
