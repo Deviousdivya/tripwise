@@ -45,7 +45,7 @@ export function moneyRange(p) {
 function priceBlock(o) {
   const p = legPrice(o);
   const train = o.mode.id === 'train';
-  const lines = [`<small class="basis ${p.basis.cls}">${p.basis.text}</small>`, `<small>${train ? 'cheapest seat, per person' : 'per person'}</small>`];
+  const lines = [`<small class="basis ${p.basis.cls}" title="${p.exact ? 'Read from a published chart or a live provider.' : 'Calculated from a tariff or typical rate, so shown as a range. Confirm with the operator before booking.'}">${p.basis.text}</small>`, `<small>${train ? 'cheapest seat, per person' : 'per person'}</small>`];
   if (p.extra > 0) lines.push(`<small class="extra">+ about ${formatMoney(p.extra)} to reach the ${o.mode.id === 'flight' ? 'airport' : 'station'}</small>`);
   if (o.pax > 1) {
     const t = { low: p.low * o.pax, high: p.high * o.pax };
