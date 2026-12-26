@@ -277,3 +277,4 @@ body.map-full { overflow: hidden; }
 }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 4000; background: #fff; color: #1b2433; font-weight: 600; padding: 10px 20px; border-radius: 999px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.5); transition: opacity 0.25s, transform 0.25s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.opt-main:focus-visible, .train:focus-visible, .legs tr:focus-visible { outline: 2px solid var(--purple-300); outline-offset: -2px; border-radius: 14px; }
