@@ -2,7 +2,7 @@ import { esc } from '../utils/dom.js';
 import { bookingLink } from '../lib/booking.js';
 import { formatClock, formatCo2, formatDay, formatDistance, formatDuration, formatMoney } from '../utils/format.js';
 import { MODE_ICON, icon } from './icons.js';
-import { fareBasis, legPrice } from '../lib/price-display.js';
+import { fareBasis, legPrice, rangeOf } from '../lib/price-display.js';
 import { countUp } from './motion.js';
 
 export { fareBasis };

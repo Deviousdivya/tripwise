@@ -1,6 +1,6 @@
 /** Fare spread (low, high multipliers) around the point estimate, per mode. */
 const SPREAD = {
-  flight: [0.7, 1.9],
+  flight: [0.75, 1.5],
   'train-sl': [0.95, 1.25],
   'train-3a': [0.95, 1.3],
   bus: [0.8, 1.4],
