@@ -46,8 +46,22 @@ export function initMap(el) {
     })
     .catch(() => {});
   L.control.zoom({ position: 'bottomright' }).addTo(map);
+  L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addTo(map);
+  addLegend(map);
   layer = L.layerGroup().addTo(map);
   return map;
+}
+
+/** Small key explaining the pins, so the map reads at a glance. */
+function addLegend(m) {
+  const ctl = L.control({ position: 'bottomleft' });
+  ctl.onAdd = () => {
+    const d = L.DomUtil.create('div', 'tw-legend');
+    d.innerHTML = '<span><i class="from"></i>Start</span><span><i class="to"></i>End</span><span><i class="hub"></i>Station / airport</span>';
+    L.DomEvent.disableClickPropagation(d);
+    return d;
+  };
+  ctl.addTo(m);
 }
 
 const pin = (latlng, kind, label) =>
