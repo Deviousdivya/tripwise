@@ -25,7 +25,7 @@ Plan a journey between any two places in India and compare the **real, trusted w
 | Other metro fares, metro and RRTS frequency | DMRC distance slabs, Meerut Metro ₹20–₹60 range, typical patterns | Estimated |
 | Government bus fares | UPSRTC notified ordinary tariff (₹1.30/km) inside Uttar Pradesh | **Dataset** in UP, estimated elsewhere |
 | Cities and towns for search | GeoNames, ~7,000 Indian places, offline index | **Dataset** (CC BY 4.0) |
-| Train fares | Calculated from class tariffs and distance | Estimated |
+| Train fares | Calculated from class tariffs and distance, shown as a range for every class of every train | Estimated range |
 | Cab and bus distance, time, route | OpenStreetMap routing (OSRM) | **Live** |
 | Cab and bus fares, bus timings | Typical per-km tariffs | Estimated |
 | Airports and airline routes | OpenFlights, major Indian carriers | **Dataset** (2017 snapshot) |
