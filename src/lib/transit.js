@@ -198,7 +198,7 @@ export function buildTransitOptions(from, to, when, pax) {
       sources: [
         { role: 'Line & stations', name: 'OpenStreetMap rapid-transit data (ODbL)', kind: 'dataset' },
         chart
-          ? { role: 'Fare', name: `Published Namo Bharat (NCRTC) station-to-station fare chart, checked ${RRTS_FARE_CHECKED}`, kind: 'dataset' }
+          ? { role: 'Fare', name: `Published Namo Bharat (NCRTC) station-to-station fare chart, checked ${RRTS_FARE_CHECKED}`, kind: 'dataset', exact: true }
           : { role: 'Fare', name: svc.mode === 'rrts' ? 'Estimated from RRTS per-km fare (pair not in the published chart)' : /delhi|noida|rapid metro/i.test(svc.system) ? 'DMRC distance slabs (published slabs, distance approximate)' : /meerut/i.test(svc.system) ? 'Meerut Metro published fare range ₹20–₹60, scaled by distance (estimated)' : 'Typical metro fare for the distance (estimated)', kind: 'estimate' },
         { role: 'Frequency', name: 'Typical service pattern — check the operator app for today', kind: 'estimate' },
       ],
