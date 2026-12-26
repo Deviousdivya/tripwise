@@ -173,7 +173,7 @@
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Filters: chips, badge, mobile drawer ---------- */
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: rgb(255 255 255 / 0.06); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.15s; }
 .chip i { font-style: normal; font-size: 0.7rem; opacity: 0.65; }
 .chip:hover { border-color: var(--purple-300); transform: translateY(-1px); }

@@ -6,7 +6,7 @@ import { esc } from '../utils/dom.js';
 const toggleIn = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 const chipGroup = (name, items, selected) =>
-  `<div class="chips" role="group">${items
+  `<div class="fchips" role="group">${items
     .map(
       ({ value, label, hint, n }) =>
         `<button type="button" class="chip" data-chip="${name}" data-value="${esc(value)}" aria-pressed="${selected.includes(value)}"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)}${n != null ? `<i>${n}</i>` : ''}</button>`,
