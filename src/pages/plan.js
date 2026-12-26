@@ -74,6 +74,8 @@ function mapFor(option) {
     const b = l.toStation;
     return {
       path: l.path,
+      stops: l.stops,
+      colour: l.colour,
       dashed: false,
       hubs: [
         { lat: a.lat, lon: a.lon, label: `${a.name} station`, near: 'from' },

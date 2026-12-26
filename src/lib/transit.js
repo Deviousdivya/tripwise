@@ -174,6 +174,7 @@ export function buildTransitOptions(from, to, when, pax) {
       accessIn: accIn,
       accessOut: accOut,
       path: seq.map((s) => [s.lat, s.lon]),
+      stops: seq.map((s) => ({ name: s.name, lat: s.lat, lon: s.lon })),
       colour: svc.colour,
     };
   });
