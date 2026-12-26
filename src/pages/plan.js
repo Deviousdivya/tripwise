@@ -153,11 +153,18 @@ function refresh({ rebuild = false } = {}) {
   drawOption(visible.find((o) => o.mode.id === state.selectedId));
 }
 
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
 async function shareLink() {
   const url = `${location.origin}${location.pathname}?${encodeTrip(state.trip)}`;
   try {
     await navigator.clipboard.writeText(url);
-    setStatus('Link copied to clipboard.');
+    toast('Link copied to clipboard');
   } catch {
     setStatus(url);
   }
@@ -253,6 +260,8 @@ sortEl.addEventListener('change', () => {
   refresh();
 });
 $('#filters-toggle').addEventListener('click', () => $('#filters').classList.toggle('open'));
+$('#mb-filters').addEventListener('click', () => $('#filters').classList.add('open'));
+$('#mb-map').addEventListener('click', () => $('.map-col').scrollIntoView({ behavior: 'smooth', block: 'center' }));
 window.addEventListener('resize', resizeMap);
 
 renderRecent($('#recent'), applyAndSearch);
