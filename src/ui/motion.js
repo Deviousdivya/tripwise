@@ -68,7 +68,10 @@ export function initRipple() {
   });
 }
 
+const AUTO = '.feat, .source, .fact, .route-grid li, .section-title, .section-lead, .tbl, .callout, .source-panel, .trip-summary';
+
 export function initMotion() {
+  document.querySelectorAll(AUTO).forEach((el) => el.setAttribute('data-reveal', ''));
   initHeaderScroll();
   initReveal();
   initRipple();
