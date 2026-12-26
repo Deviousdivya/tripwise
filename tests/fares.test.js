@@ -74,7 +74,7 @@ describe('fare basis label', () => {
     const [rrts] = buildTransitOptions(MEERUT, MURADNAGAR, when, 1);
     expect(fareBasis(rrts).text).toBe('Published fare');
     const cab = planJourney({ from: MEERUT, to: MURADNAGAR, straightKm: 30, roadKm: 40, carMinutes: 55, when }).options.find((o) => o.mode.id === 'cab');
-    expect(fareBasis(cab).text).toBe('Estimated fare');
+    expect(fareBasis(cab).text).toBe('Estimated range');
     expect(fareBasis({ live: true, sources: [] }).text).toBe('Live fare');
   });
 });
