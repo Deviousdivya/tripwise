@@ -269,6 +269,12 @@ $('#mb-map').addEventListener('click', () => $('.map-col').scrollIntoView({ beha
 window.addEventListener('resize', resizeMap);
 
 renderRecent($('#recent'), applyAndSearch);
+addEventListener('keydown', (e) => {
+  if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName)) {
+    e.preventDefault();
+    $('#from').focus();
+  }
+});
 
 const shared = decodeTrip(location.search);
 if (shared) applyAndSearch(shared);
