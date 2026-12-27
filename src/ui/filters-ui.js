@@ -58,9 +58,9 @@ export function renderFilters(container, { options, bounds, state, onChange }) {
     ${
       bounds.maxMinutes > bounds.minMinutes
         ? `<div class="f-group">
-      <h3>Max travel time</h3>
+      <h3>Max door-to-door time</h3>
       <div class="f-val"><span>${formatDuration(bounds.minMinutes)}</span><span id="time-val">${timeVal >= bounds.maxMinutes ? 'Any' : `Up to ${formatDuration(timeVal)}`}</span></div>
-      <input class="f-range" id="f-time" type="range" min="${bounds.minMinutes}" max="${bounds.maxMinutes}" step="5" value="${timeVal}" aria-label="Maximum travel time" />
+      <input class="f-range" id="f-time" type="range" min="${bounds.minMinutes}" max="${bounds.maxMinutes}" step="5" value="${timeVal}" aria-label="Maximum door-to-door time" />
     </div>`
         : ''
     }

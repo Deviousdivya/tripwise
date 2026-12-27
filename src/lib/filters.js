@@ -9,7 +9,7 @@ import { fareBasis, optionLow } from './price-display.js';
 export const SORTS = {
   recommended: { label: 'Recommended', key: (o) => -o.score },
   cheapest: { label: 'Cheapest', key: (o) => optionLow(o) },
-  fastest: { label: 'Fastest', key: (o) => o.leg.totalMin },
+  fastest: { label: 'Fastest (door to door)', key: (o) => o.leg.totalMin },
   earliest: { label: 'Earliest departure', key: (o) => +o.leg.vehicleDeparts },
   greenest: { label: 'Greenest', key: (o) => o.co2Person },
   comfort: { label: 'Most comfortable', key: (o) => -o.comfort * 1000 + o.leg.totalMin / 100 },
