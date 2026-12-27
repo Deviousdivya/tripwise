@@ -30,3 +30,7 @@ There is no open API for IRCTC fares and seats, private bus operators, or Google
 ## Map tools
 
 The map toolbar can fit the route, go full screen, show your location, and overlay Metro/RRTS stations (OpenStreetMap rapid-transit data) and airports (OpenFlights). The chosen basemap is remembered in the browser.
+
+## Ride time versus door-to-door time
+
+Every departure carries `rideMin`, the time spent on the vehicle, and `src/lib/time-breakdown.js` splits the door-to-door time into *to the station*, *waiting*, *ride* and *from the station*. A card leads with the ride time (for example a 25-minute RRTS journey) and shows the whole trip underneath, so the headline number matches what the operator publishes.
