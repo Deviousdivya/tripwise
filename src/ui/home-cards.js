@@ -35,8 +35,8 @@ function depsHtml(options) {
   const max = Math.max(1, ...buckets);
   const pts = buckets.map((n, i) => [10 + i * (280 / 11), 78 - (n / max) * 58]);
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
-  return `<svg class="spark-line" viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts
-    .map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#fff"/>`)
+  return `<svg class="spark-line" viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts
+    .map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="currentColor"/>`)
     .join('')}</svg><small>Next departures across every mode that serves the route</small>`;
 }
 
