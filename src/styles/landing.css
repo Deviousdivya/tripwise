@@ -97,3 +97,39 @@
 .stat span { color: var(--muted); font-size: 0.82rem; }
 .note.center { text-align: center; margin-top: 18px; }
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat:last-child { grid-column: 1 / -1; } }
+
+/* ---------- Plan a trip panel ---------- */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.plan-band { background: radial-gradient(900px 380px at 50% 0%, rgb(123 77 255 / 0.28), transparent 70%), var(--bg-deep); }
+.plan-panel { position: relative; padding: 16px 16px 6px; border-radius: 34px; background: rgb(255 255 255 / 0.04); }
+.plan-panel::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--ang), transparent 0 62%, #a58bff, #5eead4, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 7s linear infinite; pointer-events: none; }
+@keyframes spin { to { --ang: 360deg; } }
+.plan-panel .locate-row, .plan-panel .status { padding-left: 14px; }
+.plan-panel .status { padding-top: 6px; padding-bottom: 8px; }
+.quick { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.quick a { display: inline-block; padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); text-decoration: none; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); transition: transform 0.2s, border-color 0.2s, color 0.2s; }
+.quick a:hover { transform: translateY(-2px); border-color: var(--purple-300); color: #fff; }
+
+/* ---------- Bento ---------- */
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.b { position: relative; border-radius: 26px; padding: 26px; border: 1px solid var(--line); background: radial-gradient(320px circle at var(--x, 50%) var(--y, 0%), rgb(165 139 255 / 0.2), transparent 65%), var(--glass); transition: transform 0.35s, border-color 0.35s; overflow: hidden; }
+.b:hover { transform: translateY(-4px); border-color: var(--purple-300); }
+.b-wide { grid-column: span 2; }
+.b .ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgb(123 77 255 / 0.28); color: #d8ccff; margin-bottom: 16px; }
+.b h3 { font-size: 1.12rem; margin-bottom: 8px; }
+.b p { color: var(--ink-soft); font-size: 0.92rem; }
+.mini-bar { display: flex; gap: 3px; height: 8px; margin-top: 18px; }
+.mini-bar i { border-radius: 6px; background: #94a3b8; } .mini-bar i:nth-child(2) { background: var(--purple); } .mini-bar i:nth-child(3) { background: #5eead4; }
+@media (max-width: 960px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .bento { grid-template-columns: minmax(0, 1fr); } .b-wide { grid-column: auto; } }
+
+/* ---------- FAQ ---------- */
+.faq { display: grid; gap: 10px; }
+.faq details { border: 1px solid var(--line); border-radius: 18px; background: var(--glass); padding: 4px 20px; transition: border-color 0.25s, background 0.25s; }
+.faq details[open] { border-color: var(--purple-300); background: rgb(123 77 255 / 0.1); }
+.faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; font-size: 1.4rem; color: var(--purple-300); transition: transform 0.3s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq p { color: var(--ink-soft); padding-bottom: 16px; animation: rise 0.35s both; }
+.faq a { color: var(--purple-300); }
