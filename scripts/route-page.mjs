@@ -31,6 +31,7 @@ export function summariseRoute(aKey, bKey) {
     id: o.mode.id,
     label: o.mode.label,
     minutes: Math.round(o.mode.schedule.type === 'real' ? o.leg.totalMin - o.leg.waitMin : o.moveMin + (o.mode.overheadMin ?? 0)),
+    ride: Math.round(o.leg.rideMin ?? o.moveMin),
     low: Math.round(o.costLow),
     high: Math.round(o.costHigh),
     co2: o.co2Person,
@@ -101,7 +102,7 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
 
   const rows = s.options
     .map(
-      (o) => `<tr><th scope="row" style="color:inherit;text-transform:none;letter-spacing:0;font-size:inherit">${esc(o.label)}</th><td>${formatDuration(o.minutes)}</td><td>${
+      (o) => `<tr><th scope="row" style="color:inherit;text-transform:none;letter-spacing:0;font-size:inherit">${esc(o.label)}</th><td>${formatDuration(o.ride)}</td><td>${formatDuration(o.minutes)}</td><td>${
         o.high === 0 ? 'Free' : `${formatMoney(o.low)} – ${formatMoney(o.high)}`
       }</td><td>${formatCo2(o.co2)}</td></tr>`,
     )
@@ -142,7 +143,7 @@ ${header('routes')}
 <div class="fact"><b>${formatDuration(fastest.minutes)}</b><span>Fastest: ${esc(fastest.label)}</span></div>
 </div>
 <h2 class="sec">Compare ${esc(A.name)} to ${esc(B.name)} options</h2>
-<div class="tbl"><table><thead><tr><th scope="col">Mode</th><th scope="col">Typical time</th><th scope="col">Fare per person</th><th scope="col">CO₂</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class="tbl"><table><thead><tr><th scope="col">Mode</th><th scope="col">Time on the vehicle</th><th scope="col">Door to door</th><th scope="col">Fare per person</th><th scope="col">CO₂</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note">Train times come from the Indian Railways timetable (open data) and airlines from open route data; fares are estimates, not live prices. Use the planner for your date and confirm with the operator before booking. <a class="link" href="/sources/">How we source data</a>.</p>
 <h2 class="sec">Frequently asked questions</h2>
 <div class="prose">${faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>
