@@ -1,6 +1,7 @@
 import '../styles/index.css';
 import { $, esc } from '../utils/dom.js';
 import { formatDistance, formatDuration } from '../utils/format.js';
+import { breakdown } from '../lib/time-breakdown.js';
 import { haversineKm } from '../utils/geo.js';
 import { planJourney } from '../lib/planner.js';
 import { rankOptions } from '../lib/ranking.js';
@@ -109,7 +110,7 @@ function drawOption(option) {
   const g = $('#gmaps');
   g.hidden = false;
   g.href = `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lon}&destination=${to.lat},${to.lon}&travelmode=${['metro', 'rrts', 'train', 'govbus', 'bus'].includes(option.mode.id) ? 'transit' : 'driving'}`;
-  const badge = `${esc(option.mode.label)} · ${formatDistance(option.km)} · ${formatDuration(option.leg.totalMin)}`;
+  const badge = `${esc(option.mode.label)} · ${formatDistance(option.km)} · ${formatDuration(breakdown(option.leg).ride)} ${option.mode.id === 'cab' ? 'drive' : 'ride'}`;
   drawJourney({ from, to, badge, ...mapFor(option) });
 }
 
