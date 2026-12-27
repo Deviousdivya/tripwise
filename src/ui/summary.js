@@ -16,7 +16,7 @@ export function renderSummary(el, { trip, straightKm, car, ranked, onShare }) {
   const picks = [
     tile('best', 'sparkles', 'Best overall', best, `${moneyRange(legPrice(best))} · ${formatDuration(best.leg.totalMin)}`),
     cheapest && cheapest !== best ? tile('cheap', 'rupee', 'Cheapest', cheapest, moneyRange(legPrice(cheapest))) : '',
-    fastest && fastest !== best ? tile('fast', 'zap', 'Fastest', fastest, formatDuration(fastest.leg.totalMin)) : '',
+    fastest && fastest !== best ? tile('fast', 'zap', 'Fastest door to door', fastest, formatDuration(fastest.leg.totalMin)) : '',
   ];
   picks.push(
     car
