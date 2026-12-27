@@ -19,6 +19,7 @@ import { renderSummary } from '../ui/summary.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
 import { initMotion } from '../ui/motion.js';
+import { placeOf } from '../data/routes.js';
 
 hydrateIcons();
 initMotion();
@@ -277,6 +278,14 @@ $('#mb-map').addEventListener('click', () => $('.map-col').scrollIntoView({ beha
 window.addEventListener('resize', resizeMap);
 
 renderRecent($('#recent'), applyAndSearch);
+const EXAMPLES = [['meerut', 'muradnagar'], ['delhi', 'jaipur'], ['delhi', 'dehradun'], ['mumbai', 'pune'], ['delhi', 'mumbai']];
+$('#examples').innerHTML = EXAMPLES.map(([a, b], i) => `<li><button type="button" class="chip" data-ex="${i}">${placeOf(a).label.split(',')[0]} → ${placeOf(b).label.split(',')[0]}</button></li>`).join('');
+$('#examples').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ex]');
+  if (!b) return;
+  const [x, y] = EXAMPLES[Number(b.dataset.ex)];
+  applyAndSearch({ from: placeOf(x), to: placeOf(y), pax: 1, when: '' });
+});
 addEventListener('keydown', (e) => {
   if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName)) {
     e.preventDefault();

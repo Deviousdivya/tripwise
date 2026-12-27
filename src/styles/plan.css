@@ -215,3 +215,4 @@ body.map-full { overflow: hidden; }
 @media (max-width: 820px) {
   body.drawer-open::after { content: ''; position: fixed; inset: 0; background: rgb(0 0 0 / 0.55); z-index: 1800; animation: page-in 0.25s both; }
 }
+.examples { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
