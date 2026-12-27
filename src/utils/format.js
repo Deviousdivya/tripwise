@@ -34,3 +34,16 @@ export function formatDay(date) {
 export function formatCo2(grams) {
   return grams >= 1000 ? `${(grams / 1000).toFixed(1)} kg` : `${Math.round(grams)} g`;
 }
+
+const KEEP_UPPER = new Set(['SF', 'MEMU', 'DEMU', 'EMU', 'AC', 'JN', 'CST', 'LTT', 'NZM', 'II', 'III', 'IV']);
+
+/** "NEW DELHI" -> "New Delhi". Short codes and mixed-case words are left alone. */
+export function titleCase(text) {
+  return String(text ?? '')
+    .split(/(\s+|-)/)
+    .map((w) => {
+      if (w.length < 2 || w !== w.toUpperCase() || KEEP_UPPER.has(w) || /\d/.test(w)) return w;
+      return w[0] + w.slice(1).toLowerCase();
+    })
+    .join('');
+}
