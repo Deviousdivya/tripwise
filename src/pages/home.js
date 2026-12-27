@@ -4,9 +4,12 @@ import { hydrateIcons, initSearchForm } from '../ui/search-form.js';
 import { renderShowcase } from '../ui/home-cards.js';
 import { $ } from '../utils/dom.js';
 import { initMotion } from '../ui/motion.js';
+import { initParallax, initTyped } from '../ui/landing.js';
 
 hydrateIcons();
 initMotion();
+initTyped();
+initParallax();
 
 const statusEl = $('#status');
 const setStatus = (msg, isError = false) => {
