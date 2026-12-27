@@ -4,12 +4,15 @@ import { hydrateIcons, initSearchForm } from '../ui/search-form.js';
 import { renderShowcase } from '../ui/home-cards.js';
 import { $ } from '../utils/dom.js';
 import { initMotion } from '../ui/motion.js';
-import { initParallax, initTyped } from '../ui/landing.js';
+import { initMagnetic, initParallax, initScrollProgress, initSpotlight, initTyped } from '../ui/landing.js';
 
 hydrateIcons();
 initMotion();
 initTyped();
 initParallax();
+initSpotlight();
+initMagnetic();
+initScrollProgress();
 
 const statusEl = $('#status');
 const setStatus = (msg, isError = false) => {
