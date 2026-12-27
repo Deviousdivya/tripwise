@@ -175,3 +175,7 @@ img, svg { max-width: 100%; }
 .feat:hover .ico { transform: rotate(-8deg) scale(1.1); }
 .suggest { animation: drop 0.18s ease-out both; transform-origin: top; }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- Never scroll sideways ---------- */
+html, body { max-width: 100%; overflow-x: clip; }
+.backdrop { overflow-x: clip; }
