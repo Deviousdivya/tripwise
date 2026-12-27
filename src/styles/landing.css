@@ -140,3 +140,5 @@
 .fc2 { right: -1%; top: auto; bottom: -11%; }
 .fc3 { left: 2%; bottom: -11%; }
 @media (max-width: 960px) { .fc2 { right: 0; bottom: -12%; } .fc1 { left: 0; top: -10%; } }
+.hero-cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 28px 0 0; }
+.hero2 .hero-cta { justify-content: flex-start; }
