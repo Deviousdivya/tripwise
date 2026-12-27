@@ -1,0 +1,10 @@
+{
+  "trains": 5058,
+  "railwayStations": 8535,
+  "places": 6970,
+  "metroStations": 943,
+  "metroLines": 73,
+  "rrtsFarePairs": 103,
+  "airports": 66,
+  "flightRoutes": 353
+}
