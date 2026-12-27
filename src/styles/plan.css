@@ -199,3 +199,16 @@ body.map-full { overflow: hidden; }
 }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 4000; background: #fff; color: #1b2433; font-weight: 600; padding: 10px 20px; border-radius: 999px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.5); transition: opacity 0.25s, transform 0.25s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Phones ---------- */
+@media (max-width: 820px) {
+  #filters-toggle { display: none !important; }
+  .tab { padding: 6px 12px; font-size: 0.8rem; }
+  .mode-tabs { gap: 6px; }
+  .map-col { height: 280px !important; border-radius: 20px; }
+  .s-date input, .s-time input { font-size: 0.9rem; }
+  .s-field { padding: 8px 12px; }
+  .trip-summary { padding: 16px; }
+  .pick { flex: 1 1 100%; }
+  .results-view { padding-bottom: 110px; }
+}
