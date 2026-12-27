@@ -1,0 +1,120 @@
+/* ---------- Result cards ---------- */
+.opt-main { display: grid; gap: 16px; padding: 20px 22px 16px; cursor: pointer; }
+.c-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.mode-badge { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: rgb(123 77 255 / 0.28); color: #d8ccff; flex: none; }
+.c-title { min-width: 0; }
+.c-title h3 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sub { font-size: 0.82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opt-price { text-align: right; display: grid; justify-items: end; gap: 1px; }
+.opt-price strong { font-family: var(--font-head); font-size: 1.65rem; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.opt-price strong.range { font-size: 1.3rem; }
+.opt-price small { color: var(--muted); font-size: 0.74rem; }
+.basis { display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em; padding: 2px 9px; border-radius: 999px; background: rgb(255 255 255 / 0.08); margin: 3px 0 2px; }
+.basis.dataset, .basis.live { color: #4ade80; background: rgb(74 222 128 / 0.12); }
+.basis.estimate, .basis.tariff { color: #fbbf24; background: rgb(251 191 36 / 0.12); }
+
+/* Journey: the real service times and ride length, then the door-to-door picture */
+.c-journey { display: grid; grid-template-columns: minmax(0, 1fr) minmax(86px, auto) minmax(0, 1fr); gap: 12px; align-items: center; padding: 14px 16px; border-radius: 16px; background: rgb(0 0 0 / 0.2); border: 1px solid var(--line); }
+.jp b { display: block; font-family: var(--font-head); font-size: 1.35rem; line-height: 1.15; white-space: nowrap; }
+.jp small { display: block; font-size: 0.74rem; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jp small.day { color: var(--muted); }
+.jp.end { text-align: right; }
+.jline { text-align: center; display: grid; gap: 4px; }
+.jline .ride { font-size: 0.8rem; font-weight: 700; color: #fff; background: var(--purple); border-radius: 999px; padding: 3px 12px; justify-self: center; white-space: nowrap; box-shadow: 0 6px 18px rgb(123 77 255 / 0.45); }
+.jline small { font-size: 0.72rem; color: var(--muted); }
+.track { display: block; height: 2px; position: relative; background: linear-gradient(90deg, var(--purple-300), var(--live)); border-radius: 2px; margin: 2px 6px; }
+.track::before, .track::after { content: ''; position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.track::before { left: -4px; } .track::after { right: -4px; }
+.c-door { display: grid; gap: 8px; }
+.door-head { display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; font-size: 0.85rem; color: var(--ink-soft); }
+.door-head b { color: #fff; font-family: var(--font-head); }
+.door-head .when { color: var(--muted); font-size: 0.78rem; }
+.seg { display: flex; gap: 3px; height: 8px; }
+.seg i { display: block; border-radius: 6px; min-width: 6px; transform-origin: left; animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.s-before { background: #94a3b8; } .s-wait { background: #64748b; } .s-ride { background: var(--purple); } .s-after { background: #5eead4; }
+.seg-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.74rem; color: var(--muted); }
+.seg-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.seg-legend b { color: var(--ink-soft); font-weight: 600; }
+.seg-legend .d { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+@keyframes grow { from { transform: scaleX(0); } }
+
+.opt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--muted); font-size: 0.8rem; }
+.opt-meta .m { display: inline-flex; align-items: center; gap: 5px; }
+.opt-meta .more { margin-left: auto; color: var(--purple-300); font-weight: 600; }
+.chev { transition: transform 0.3s; }
+.opt.selected .chev { transform: rotate(180deg); }
+.tag-best { background: var(--purple) !important; color: #fff !important; }
+.stars { color: #fbbf24; letter-spacing: 1px; }
+.stars .off { color: rgb(255 255 255 / 0.2); }
+.flag { color: var(--estimate); font-weight: 600; }
+
+/* Expanded area */
+.opt-details { border-top: 1px solid var(--line); background: rgb(0 0 0 / 0.18); padding: 20px 22px 22px; display: grid; gap: 16px; }
+.opt-details h4 { font-family: var(--font-head); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.detail-note { color: var(--muted); font-size: 0.85rem; }
+.src-details summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+.src-details summary::-webkit-details-marker { display: none; }
+.src-details summary::before { content: '＋'; color: var(--purple-300); }
+.src-details[open] summary::before { content: '－'; }
+.src-details summary i { font-style: normal; font-size: 0.7rem; background: rgb(255 255 255 / 0.12); border-radius: 999px; padding: 0 7px; }
+.src-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0 0; }
+.book { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; background: var(--purple); color: #fff; font-weight: 600; text-decoration: none; justify-self: start; box-shadow: 0 8px 24px rgb(123 77 255 / 0.4); }
+.book:hover { background: var(--purple-600); }
+
+/* Departure rows (RRTS, metro, flight, bus, cab) */
+.dep-list, .train-list { display: grid; gap: 10px; }
+.dep { display: grid; grid-template-columns: 92px 110px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgb(255 255 255 / 0.04); cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+.dep:hover { border-color: var(--purple-300); background: rgb(255 255 255 / 0.08); transform: translateX(3px); }
+.dep.on { border-color: var(--purple-300); background: rgb(123 77 255 / 0.2); }
+.d-time b { display: block; font-family: var(--font-head); font-size: 1.05rem; white-space: nowrap; }
+.d-time small, .d-mid small, .d-name small, .d-price small { display: block; color: var(--muted); font-size: 0.72rem; }
+.d-mid { text-align: center; }
+.d-mid span { font-size: 0.78rem; font-weight: 700; color: var(--purple-300); }
+.d-mid i { display: block; height: 2px; background: var(--line); margin: 4px 0; }
+.d-name { font-weight: 600; min-width: 0; }
+.d-name .route { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-price { text-align: right; font-weight: 700; white-space: nowrap; font-family: var(--font-head); }
+.cls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.cls span { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: rgb(255 255 255 / 0.09); color: var(--ink-soft); }
+
+/* Trains: one tidy block per train with a fare for each class */
+.train { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; background: rgb(255 255 255 / 0.04); cursor: pointer; display: grid; gap: 12px; transition: border-color 0.2s, background 0.2s, transform 0.2s; animation: rise 0.45s both; animation-delay: calc(var(--i, 0) * 35ms); }
+.train:hover { border-color: var(--purple-300); background: rgb(255 255 255 / 0.08); }
+.train.on { border-color: var(--purple-300); background: rgb(123 77 255 / 0.2); }
+.t-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.t-head b { font-size: 1rem; }
+.t-no { font-family: var(--font-head); font-weight: 700; color: #fff; background: rgb(123 77 255 / 0.5); padding: 2px 10px; border-radius: 8px; font-size: 0.82rem; }
+.kind-chip { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 9px; border-radius: 999px; background: rgb(94 234 212 / 0.14); color: var(--live); }
+.t-times { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, auto) minmax(0, 1fr); gap: 12px; align-items: center; }
+.t-times b { font-family: var(--font-head); font-size: 1.2rem; display: block; white-space: nowrap; }
+.t-times small { display: block; color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-times > div:last-child { text-align: right; }
+.t-dur { text-align: center; }
+.t-dur span { display: block; font-size: 0.78rem; font-weight: 700; color: var(--purple-300); white-space: nowrap; }
+.t-dur i { display: block; height: 2px; background: linear-gradient(90deg, var(--purple-300), var(--live)); margin: 5px 0; border-radius: 2px; }
+.t-fares { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.fare-cell { display: grid; gap: 1px; padding: 9px 11px; border-radius: 12px; background: rgb(0 0 0 / 0.24); border: 1px solid var(--line); }
+.fare-cell .code { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; color: var(--purple-300); }
+.fare-cell .lbl { font-size: 0.7rem; color: var(--muted); }
+.fare-cell strong { font-family: var(--font-head); font-size: 0.94rem; white-space: nowrap; }
+.t-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.75rem; color: var(--muted); }
+
+/* Phones: stack everything, nothing scrolls sideways */
+@media (max-width: 640px) {
+  .opt-main { padding: 16px 14px 14px; gap: 14px; }
+  .c-top { grid-template-columns: auto minmax(0, 1fr); }
+  .c-top .opt-price { grid-column: 1 / -1; grid-template-columns: 1fr auto; justify-items: start; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; text-align: left; }
+  .c-top .opt-price strong { grid-row: 1 / span 3; justify-self: start; font-size: 1.5rem; }
+  .c-top .opt-price > :not(strong) { justify-self: end; text-align: right; }
+  .mode-badge { width: 44px; height: 44px; border-radius: 14px; }
+  .c-journey { padding: 12px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .jp b { font-size: 1.1rem; }
+  .opt-details { padding: 16px 14px 18px; }
+  .dep { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 6px; }
+  .dep .d-mid { display: none; }
+  .d-name { grid-column: 1 / 3; }
+  .d-price { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .train { padding: 14px 12px; }
+  .t-fares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t-times b { font-size: 1.05rem; }
+}
