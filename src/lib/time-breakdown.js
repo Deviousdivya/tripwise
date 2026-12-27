@@ -14,8 +14,10 @@ export function breakdown(leg) {
   const rideEnd = leg.vehicleDeparts.getTime() + ride * 60000;
   const after = Math.max(0, Math.round((leg.arrives.getTime() - rideEnd) / 60000));
   const total = Math.round(leg.totalMin);
-  const wait = Math.max(0, total - before - ride - after);
-  return { before, wait, ride, after, total };
+  let wait = Math.max(0, total - before - ride - after);
+  let lead = before;
+  if (wait < 3) { lead += wait; wait = 0; } // a minute of rounding is not worth a segment
+  return { before: lead, wait, ride, after, total };
 }
 
 /** Wording for the two access legs, by mode. */

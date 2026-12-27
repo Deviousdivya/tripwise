@@ -99,8 +99,8 @@
 .fare-cell strong { font-family: var(--font-head); font-size: 0.94rem; white-space: nowrap; }
 .t-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.75rem; color: var(--muted); }
 
-/* Phones: stack everything, nothing scrolls sideways */
-@media (max-width: 640px) {
+/* Narrow cards (phones, or the middle column on laptops): stack everything, nothing scrolls sideways */
+@container (max-width: 600px) {
   .opt-main { padding: 16px 14px 14px; gap: 14px; }
   .c-top { grid-template-columns: auto minmax(0, 1fr); }
   .c-top .opt-price { grid-column: 1 / -1; grid-template-columns: 1fr auto; justify-items: start; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; text-align: left; }
@@ -118,3 +118,4 @@
   .t-fares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .t-times b { font-size: 1.05rem; }
 }
+.opt { container-type: inline-size; }
