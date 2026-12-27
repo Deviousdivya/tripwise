@@ -260,7 +260,11 @@ sortEl.addEventListener('change', () => {
   refresh();
 });
 $('#filters-toggle').addEventListener('click', () => $('#filters').classList.toggle('open'));
-$('#mb-filters').addEventListener('click', () => $('#filters').classList.add('open'));
+const drawer = (open) => { $('#filters').classList.toggle('open', open); document.body.classList.toggle('drawer-open', open); };
+$('#mb-filters').addEventListener('click', () => drawer(true));
+$('#filters').addEventListener('click', (e) => e.target.closest('[data-close]') && drawer(false));
+addEventListener('keydown', (e) => e.key === 'Escape' && drawer(false));
+document.addEventListener('click', (e) => { if (document.body.classList.contains('drawer-open') && !e.target.closest('#filters, #mb-filters')) drawer(false); });
 $('#mb-map').addEventListener('click', () => $('.map-col').scrollIntoView({ behavior: 'smooth', block: 'center' }));
 window.addEventListener('resize', resizeMap);
 

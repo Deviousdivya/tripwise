@@ -212,3 +212,6 @@ body.map-full { overflow: hidden; }
   .pick { flex: 1 1 100%; }
   .results-view { padding-bottom: 110px; }
 }
+@media (max-width: 820px) {
+  body.drawer-open::after { content: ''; position: fixed; inset: 0; background: rgb(0 0 0 / 0.55); z-index: 1800; animation: page-in 0.25s both; }
+}
