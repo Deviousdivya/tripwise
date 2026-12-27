@@ -128,13 +128,13 @@ function midpoint(path) {
  * it, endpoint pins, optional hub pins (stations or airports) with the access legs to them, every
  * intermediate stop for metro and RRTS, a distance and time badge, and faint alternatives.
  */
-export function drawJourney({ from, to, path, alternatives = [], dashed = false, hubs = [], stops = [], badge = '', colour = '#b9a4ff' }) {
+export function drawJourney({ from, to, path, alternatives = [], dashed = false, hubs = [], stops = [], badge = '', colour = '#6366f1' }) {
   cancelAnimationFrame(rideFrame);
   layer.clearLayers();
   for (const alt of alternatives) L.polyline(alt, { color: '#8aa0a8', weight: 4, opacity: 0.45 }).addTo(layer);
 
   const line = path ?? [[from.lat, from.lon], [to.lat, to.lon]];
-  L.polyline(line, { color: '#7b4dff', weight: 14, opacity: 0.22, lineCap: 'round' }).addTo(layer);
+  L.polyline(line, { color: '#4f46e5', weight: 14, opacity: 0.22, lineCap: 'round' }).addTo(layer);
   const main = L.polyline(line, {
     color: colour,
     weight: 4.5,
