@@ -4,7 +4,7 @@ import { hydrateIcons, initSearchForm } from '../ui/search-form.js';
 import { renderShowcase } from '../ui/home-cards.js';
 import { $ } from '../utils/dom.js';
 import { initMotion } from '../ui/motion.js';
-import { initMagnetic, initParallax, initScrollProgress, initSpotlight, initTyped } from '../ui/landing.js';
+import { initMagnetic, initParallax, initStats, initScrollProgress, initSpotlight, initTyped } from '../ui/landing.js';
 
 hydrateIcons();
 initMotion();
@@ -13,6 +13,7 @@ initParallax();
 initSpotlight();
 initMagnetic();
 initScrollProgress();
+initStats();
 
 const statusEl = $('#status');
 const setStatus = (msg, isError = false) => {

@@ -76,3 +76,35 @@ export function initScrollProgress() {
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', update);
 }
+
+/** Fill every [data-stat] with the real count from the bundled datasets; [data-count-to] ones count up on view. */
+export async function initStats() {
+  const { default: stats } = await import('../data/stats.json', { with: { type: 'json' } });
+  const fmt = new Intl.NumberFormat('en-IN');
+  document.querySelectorAll('[data-stat]').forEach((el) => {
+    const n = stats[el.dataset.stat];
+    if (n == null) return;
+    if (!el.hasAttribute('data-count-to')) {
+      el.textContent = fmt.format(Math.round(n / 100) * 100 || n);
+      return;
+    }
+    const run = () => {
+      if (reduce()) return (el.textContent = fmt.format(n));
+      const t0 = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / 1600);
+        el.textContent = fmt.format(Math.round(n * (1 - (1 - t) ** 3)));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if (!('IntersectionObserver' in window)) return run();
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        run();
+      }
+    }, { threshold: 0.4 });
+    io.observe(el);
+  });
+}
