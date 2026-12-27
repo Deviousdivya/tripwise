@@ -1,3 +1,5 @@
+import stats from '../data/stats.json';
+
 /** Behaviour for the landing page: typed routes, pointer parallax, spotlight, magnetic buttons, scroll progress. */
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -78,8 +80,7 @@ export function initScrollProgress() {
 }
 
 /** Fill every [data-stat] with the real count from the bundled datasets; [data-count-to] ones count up on view. */
-export async function initStats() {
-  const { default: stats } = await import('../data/stats.json', { with: { type: 'json' } });
+export function initStats() {
   const fmt = new Intl.NumberFormat('en-IN');
   document.querySelectorAll('[data-stat]').forEach((el) => {
     const n = stats[el.dataset.stat];
