@@ -69,3 +69,11 @@
   .hero2 h1 .line > span, .hero2 h1 .grad > span { transform: none; }
   .route { stroke-dashoffset: 0; }
 }
+
+/* ---------- Marquee ---------- */
+.marquee { overflow: hidden; border-block: 1px solid var(--line); background: rgb(0 0 0 / 0.22); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-track { display: flex; gap: 48px; width: max-content; padding: 16px 0; animation: marq 42s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--ink-soft); font-weight: 600; font-size: 0.92rem; }
+.marquee .icon { color: var(--purple-300); }
+@keyframes marq { to { transform: translateX(calc(-50% - 24px)); } }
