@@ -116,7 +116,7 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
 <link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#1f3a35" />
+<meta name="theme-color" content="#ffffff" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
