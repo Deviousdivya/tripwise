@@ -133,3 +133,10 @@
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq p { color: var(--ink-soft); padding-bottom: 16px; animation: rise 0.35s both; }
 .faq a { color: var(--purple-300); }
+
+/* Keep the floating cards clear of the city labels */
+.hero2-scene { margin-block: 28px 44px; }
+.fc1 { left: -3%; top: -9%; }
+.fc2 { right: -1%; top: auto; bottom: -11%; }
+.fc3 { left: 2%; bottom: -11%; }
+@media (max-width: 960px) { .fc2 { right: 0; bottom: -12%; } .fc1 { left: 0; top: -10%; } }
