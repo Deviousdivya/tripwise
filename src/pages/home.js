@@ -4,6 +4,7 @@ import { hydrateIcons, initSearchForm } from '../ui/search-form.js';
 import { renderShowcase } from '../ui/home-cards.js';
 import { $ } from '../utils/dom.js';
 import { initMotion } from '../ui/motion.js';
+import { fillHeroCards, wireQuickTrip } from '../ui/hero-live.js';
 import { initMagnetic, initParallax, initStats, initScrollProgress, initSpotlight, initTyped } from '../ui/landing.js';
 
 hydrateIcons();
@@ -14,6 +15,8 @@ initSpotlight();
 initMagnetic();
 initScrollProgress();
 initStats();
+fillHeroCards();
+wireQuickTrip();
 
 const statusEl = $('#status');
 const setStatus = (msg, isError = false) => {
