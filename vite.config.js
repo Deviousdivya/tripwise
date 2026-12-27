@@ -49,6 +49,7 @@ export default defineConfig({
         plan: resolve(import.meta.dirname, 'plan/index.html'),
         sources: resolve(import.meta.dirname, 'sources/index.html'),
         routes: resolve(import.meta.dirname, 'routes/index.html'),
+        notfound: resolve(import.meta.dirname, '404.html'),
       },
     },
   },
