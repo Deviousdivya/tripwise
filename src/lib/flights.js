@@ -119,6 +119,7 @@ export function buildFlightOption(from, to, when, pax, liveOffers) {
       waitMin: Math.max(0, Math.round((leaveAt - when) / 60000)),
       totalMin: Math.round((arrives - leaveAt) / 60000),
       night: isNightHour(arrives),
+      rideMin: Math.round((l.arr - l.dep) / 60000),
       price: l.price + transfer,
       fare: l.price,
       transfer,

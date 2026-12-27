@@ -30,6 +30,7 @@ const roadSources = (mode, hasRoute, d) => [
 ];
 
 function legFor(vehicleDeparts, pre, move, post, when) {
+  const rideMin = Math.round(move);
   const leaveAt = addMinutes(vehicleDeparts, -pre);
   const arrives = addMinutes(vehicleDeparts, move + post);
   return {
@@ -39,6 +40,7 @@ function legFor(vehicleDeparts, pre, move, post, when) {
     waitMin: Math.max(0, Math.round((leaveAt - when) / 60000)),
     totalMin: Math.round((arrives - leaveAt) / 60000),
     night: isNightHour(arrives),
+    rideMin,
   };
 }
 

@@ -21,7 +21,7 @@ const stations = transit.stations.map(([name, lat, lon], i) => ({ i, name, lat, 
 /** Per-system service patterns; speeds are door-to-door averages including station stops. */
 const PROFILE = {
   metro: { mode: METRO, speedKmh: 32, schedule: { type: 'interval', first: '05:30', last: '23:00', everyMin: 6 } },
-  rrts: { mode: RRTS, speedKmh: 78, schedule: { type: 'interval', first: '06:00', last: '22:30', everyMin: 15 } },
+  rrts: { mode: RRTS, speedKmh: 90, schedule: { type: 'interval', first: '06:00', last: '22:30', everyMin: 15 } },
 };
 
 const stationsOf = new Map(); // station index -> service ids
@@ -162,6 +162,7 @@ export function buildTransitOptions(from, to, when, pax) {
       waitMin: Math.max(0, Math.round((dep - ready) / 60000)),
       totalMin: Math.round((arrives - leaveAt) / 60000),
       night: isNightHour(arrives),
+      rideMin,
       price,
       fare,
       fares,
