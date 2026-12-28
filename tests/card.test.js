@@ -38,3 +38,33 @@ describe('result card', () => {
     expect(html).not.toContain('₹137');
   });
 });
+
+describe('result card interaction markup', () => {
+  const [rrts] = rankOptions(buildTransitOptions(MEERUT, MURADNAGAR, when, 1));
+  const keyOf = (l) => String(l.vehicleDeparts.getTime());
+
+  it('has a real Show details button that reflects the open state', () => {
+    expect(cardHtml(rrts, ctx, false, 0, { open: false })).toMatch(/<button[^>]*data-toggle[^>]*aria-expanded="false"[^>]*>Show details/);
+    expect(cardHtml(rrts, ctx, true, 0, { open: true })).toMatch(/<button[^>]*data-toggle[^>]*aria-expanded="true"[^>]*>Hide details/);
+  });
+
+  it('keeps the header on the next departure when a later one is opened', () => {
+    const later = rrts.legs[3];
+    const picked = { ...rrts, leg: later };
+    const html = cardHtml(picked, ctx, true, 0, { open: true, openRow: keyOf(later) });
+    const head = html.slice(0, html.indexOf('opt-details'));
+    expect(head).toContain(new Date(rrts.legs[0].vehicleDeparts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }));
+  });
+
+  it('opens the chosen departure right under its own row, and only that one', () => {
+    const html = cardHtml(rrts, ctx, true, 0, { open: true, openRow: keyOf(rrts.legs[1]) });
+    expect(html.match(/class="row-more"/g)).toHaveLength(1);
+    expect(html.match(/row-wrap open/g)).toHaveLength(1);
+    const wrap = html.split('<div class="row-wrap').filter((s) => s.startsWith(' open'))[0];
+    expect(wrap).toContain('c-door');
+  });
+
+  it('shows no details block while collapsed', () => {
+    expect(cardHtml(rrts, ctx, true, 0, { open: false })).not.toContain('opt-details');
+  });
+});
