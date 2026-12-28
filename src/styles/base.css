@@ -32,6 +32,7 @@
 }
 
 * { box-sizing: border-box; }
+html { background: #ffffff; color-scheme: light; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 body {
   margin: 0;
