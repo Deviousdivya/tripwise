@@ -160,3 +160,20 @@ html, body { max-width: 100%; overflow-x: clip; }
 body { animation: page-in 0.45s ease-out both; }
 @keyframes page-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* Clear (x) buttons and a swap button that works on phones too */
+.clear-x { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--muted); font-size: 1rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.clear-x:hover { background: var(--brand-50); color: var(--brand-ink); }
+.clear-x[hidden] { display: none; }
+@media (max-width: 1060px) {
+  .swap { display: grid; grid-column: 1 / -1; justify-self: end; margin: -22px 14px -22px 0; position: relative; z-index: 3; width: 36px; height: 36px; }
+  .swap:hover { transform: rotate(180deg); }
+}
+@media (max-width: 1060px) {
+  .s-pax { grid-column: 1 / -1; }
+  .stepper { justify-content: flex-start; }
+}
+@media (max-width: 520px) {
+  .inp input[type=date], .inp input[type=time] { font-size: 0.86rem; }
+  .s-field { padding: 8px 12px; }
+}
