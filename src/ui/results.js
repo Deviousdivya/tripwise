@@ -145,7 +145,7 @@ function departureRow(o, l, i, ctx, isOpen) {
     <div class="d-time"><b>${formatClock(l.vehicleDeparts)}</b><small>${formatDay(l.vehicleDeparts)}</small></div>
     <div class="d-mid"><span>${formatDuration(breakdown(l).ride)} ride</span><i></i><small>arrive ${formatClock(arr)}</small></div>
     <div class="d-name">${name}<small class="route">${esc(e.from)} → ${esc(e.to)}</small>${classes}</div>
-    <div class="d-price">${moneyRange(p)}<small>door to door ${formatDuration(l.totalMin)}</small></div>
+    <div class="d-price">${moneyRange(p)}<small>door to door ${formatDuration(l.totalMin)}</small><span class="row-hint">${isOpen ? 'Hide' : 'Plan'}${icon('chevron', { size: 14, cls: 'chev' })}</span></div>
   </div>${rowMore(o, l, isOpen, ctx)}</div>`;
 }
 
