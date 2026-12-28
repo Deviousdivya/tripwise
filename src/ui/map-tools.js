@@ -111,6 +111,14 @@ export function addMapTools(map, getBounds) {
   };
   ctl.addTo(map);
 
+  // A clear way out of full screen, shown only while the map is full screen.
+  const exit = L.DomUtil.create('button', 'tw-exit', map.getContainer());
+  exit.type = 'button';
+  exit.textContent = 'Close map';
+  exit.setAttribute('aria-label', 'Exit full screen map');
+  L.DomEvent.disableClickPropagation(exit);
+  exit.onclick = () => box.querySelector('[data-tool="full"]').click();
+
   /** Show only the overlays that matter for the modes this trip really has. */
   function setModes(ids) {
     const have = new Set(ids);
