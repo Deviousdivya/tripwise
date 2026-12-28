@@ -11,12 +11,13 @@ import { decodeTrip, encodeTrip } from '../lib/share.js';
 import { getRoutes, getTrains } from '../lib/prefetch.js';
 import { flightPairs } from '../lib/flights.js';
 import { fetchLiveFlights } from '../services/flights.js';
-import { arcPath, drawJourney, initMap, resizeMap } from '../ui/map.js';
+import { arcPath, drawJourney, initMap, resizeMap, setMapModes } from '../ui/map.js';
 import { hydrateIcons, initSearchForm } from '../ui/search-form.js';
 import { renderActiveChips, renderFilters } from '../ui/filters-ui.js';
 import { renderModeTabs } from '../ui/mode-tabs.js';
 import { renderResults, skeletons } from '../ui/results.js';
 import { renderSummary } from '../ui/summary.js';
+import { renderAvailability } from '../ui/availability.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
 import { initMotion } from '../ui/motion.js';
@@ -117,6 +118,7 @@ function drawOption(option) {
 /** Re-apply filters and sort to the fetched options and repaint the list. */
 function refresh({ rebuild = false } = {}) {
   const f = state.filters;
+  setMapModes(state.ranked.map((o) => o.mode.id));
   const visible = sortOptions(applyFilters(state.ranked, f, state.picks), f.sort);
   sortEl.value = f.sort;
   $('#count').textContent = `${visible.length} of ${state.ranked.length} options`;
@@ -191,6 +193,7 @@ async function runSearch(input) {
   showResultsView();
   $('#results').innerHTML = skeletons();
   $('#sources-used').hidden = true;
+  $('#availability').hidden = true;
   setStatus('Finding the best ways to go…');
   $('#results-view').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -203,7 +206,7 @@ async function runSearch(input) {
   const paint = () => {
     if (stale()) return;
     const car = data.routes.car?.[0];
-    const { options } = planJourney({
+    const { options, skipped } = planJourney({
       from: trip.from,
       to: trip.to,
       straightKm,
@@ -229,6 +232,7 @@ async function runSearch(input) {
     });
     renderSummary($('#summary'), { trip, straightKm, car, ranked: state.ranked, onShare: shareLink });
     refresh({ rebuild: true });
+    renderAvailability($('#availability'), { ranked: state.ranked, skipped });
     renderSourcesPanel($('#sources-used'), state.ranked);
     first = false;
   };
@@ -296,3 +300,12 @@ addEventListener('keydown', (e) => {
 
 const shared = decodeTrip(location.search);
 if (shared) applyAndSearch(shared);
+
+// Slide the floating Filters / Map bar away once the footer is on screen so it never covers text.
+{
+  const bar = document.querySelector('.mobile-bar');
+  const foot = document.querySelector('.site-footer');
+  if (bar && foot && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => bar.classList.toggle('away', e.isIntersecting), { threshold: 0.05 }).observe(foot);
+  }
+}
