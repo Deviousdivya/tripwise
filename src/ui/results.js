@@ -298,6 +298,15 @@ export function renderResults(container, options, ctx, selectedId, onSelect, onR
     }
   };
   container.onkeydown = (e) => {
+    // Escape folds the open card back up from anywhere inside it.
+    const openCard = e.key === 'Escape' && e.target.closest('.opt.open');
+    if (openCard) {
+      const id = openCard.dataset.id;
+      ui.collapse(id);
+      repaint([id], () => cardOf(id));
+      cardOf(id)?.querySelector('[data-toggle]')?.focus({ preventScroll: true });
+      return;
+    }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-leg]')) {
       e.preventDefault();
       e.target.click();
