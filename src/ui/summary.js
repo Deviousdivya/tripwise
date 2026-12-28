@@ -12,7 +12,7 @@ export function renderSummary(el, { trip, straightKm, car, ranked, onShare }) {
   const fastest = ranked.find((o) => o.tags.includes('Fastest'));
   const best = ranked[0];
   const tile = (cls, ic, label, o, value) =>
-    o ? `<div class="pick ${cls}"><span class="pk-ico">${icon(ic, { size: 18 })}</span><div><small>${label}</small><b>${esc(o.mode.label)}</b><span>${value}</span></div></div>` : '';
+    o ? `<button type="button" class="pick ${cls}" data-pick="${o.mode.id}" aria-label="${label}: ${esc(o.mode.label)}. Jump to its card"><span class="pk-ico">${icon(ic, { size: 18 })}</span><div><small>${label}</small><b>${esc(o.mode.label)}</b><span>${value}</span></div></button>` : '';
   const picks = [
     tile('best', 'sparkles', 'Best overall', best, `${moneyRange(legPrice(best))} · ${formatDuration(best.leg.totalMin)}`),
     cheapest && cheapest !== best ? tile('cheap', 'rupee', 'Cheapest', cheapest, moneyRange(legPrice(cheapest))) : '',
