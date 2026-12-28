@@ -8,6 +8,7 @@ import { rankOptions } from '../lib/ranking.js';
 import { DEFAULT_FILTERS, SORTS, applyFilters, filterBounds, legKey, sortOptions } from '../lib/filters.js';
 import { saveRecent } from '../lib/storage.js';
 import { decodeTrip, encodeTrip } from '../lib/share.js';
+import { searchLocal } from '../lib/places.js';
 import { getRoutes, getTrains } from '../lib/prefetch.js';
 import { flightPairs } from '../lib/flights.js';
 import { fetchLiveFlights } from '../services/flights.js';
@@ -330,6 +331,18 @@ addEventListener('keydown', (e) => {
 
 const shared = decodeTrip(location.search);
 if (shared) applyAndSearch(shared);
+else {
+  // Plain-name links such as /plan/?from=Meerut&to=Muradnagar: resolve each name against the offline place index.
+  const q = new URLSearchParams(location.search);
+  const [a, b] = [q.get('from'), q.get('to')];
+  if (a && b) {
+    setStatus('Finding those places…');
+    Promise.all([searchLocal(a, 1), searchLocal(b, 1)]).then(([[from], [to]]) => {
+      if (!from || !to) return setStatus(`Could not find ${!from ? a : b}. Pick it from the search box.`, true);
+      applyAndSearch({ from, to, pax: Number(q.get('n')) || 1, when: '' });
+    });
+  }
+}
 
 // Slide the floating Filters / Map bar away once the footer is on screen so it never covers text.
 {
