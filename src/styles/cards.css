@@ -42,7 +42,8 @@
 .opt-meta .m { display: inline-flex; align-items: center; gap: 5px; }
 .opt-meta .more { margin-left: auto; color: var(--brand-ink); font-weight: 600; }
 .chev { transition: transform 0.3s; }
-.opt.selected .chev { transform: rotate(180deg); }
+.opt.open .chev, .row-wrap.open .chev { transform: rotate(180deg); }
+.chev { transition: transform 0.25s; }
 .tag-best { background: var(--brand) !important; color: #fff !important; }
 .stars { color: #b45309; letter-spacing: 1px; }
 .stars .off { color: rgb(var(--fg) / 0.1); }
@@ -121,3 +122,14 @@
   .d-price { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
 }
 .opt { container-type: inline-size; }
+
+/* Toggle button and in-place departure rows */
+button.more { font: inherit; font-size: 0.8rem; background: none; border: 0; padding: 6px 4px 6px 10px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+button.more:hover { background: var(--brand-50); }
+.row-wrap { display: grid; border-radius: 14px; }
+.row-wrap.open { border: 1px solid var(--brand); background: #fff; box-shadow: 0 8px 24px rgb(79 70 229 / 0.12); }
+.row-wrap.open > .dep, .row-wrap.open > .train { border: 0; background: var(--brand-50); border-radius: 13px 13px 0 0; transform: none; }
+.row-more { display: grid; gap: 12px; padding: 14px; animation: rise 0.25s both; }
+.row-more .c-journey { background: var(--surface-2); }
+.row-hint { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: var(--brand-ink); font-weight: 600; }
+.t-meta { align-items: center; }
