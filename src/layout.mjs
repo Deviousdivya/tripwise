@@ -39,13 +39,13 @@ export function searchForm() {
   return `<form id="trip-form" class="search" autocomplete="off" novalidate aria-label="Search your journey">
   <div class="s-field s-from">
     <label for="from">From</label>
-    <div class="inp"><span data-icon="pin"></span><input id="from" type="text" placeholder="City, address or landmark" role="combobox" aria-expanded="false" aria-controls="from-list" required /></div>
+    <div class="inp"><span data-icon="pin"></span><input id="from" type="text" placeholder="City, address or landmark" role="combobox" aria-expanded="false" aria-controls="from-list" required /><button type="button" class="clear-x" data-clear="from" aria-label="Clear starting point" hidden>×</button></div>
     <ul id="from-list" class="suggest" role="listbox" hidden></ul>
   </div>
   <button type="button" id="swap" class="swap" aria-label="Swap origin and destination" title="Swap"><span data-icon="swap"></span></button>
   <div class="s-field s-to">
     <label for="to">To</label>
-    <div class="inp"><span data-icon="navigate"></span><input id="to" type="text" placeholder="City, address or landmark" role="combobox" aria-expanded="false" aria-controls="to-list" required /></div>
+    <div class="inp"><span data-icon="navigate"></span><input id="to" type="text" placeholder="City, address or landmark" role="combobox" aria-expanded="false" aria-controls="to-list" required /><button type="button" class="clear-x" data-clear="to" aria-label="Clear destination" hidden>×</button></div>
     <ul id="to-list" class="suggest" role="listbox" hidden></ul>
   </div>
   <div class="s-field s-date">

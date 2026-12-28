@@ -40,6 +40,18 @@ export function initSearchForm({ onSubmit, setStatus }) {
   const toAC = createAutocomplete({ input: $('#to'), list: $('#to-list'), onChange: prefetch });
   form.addEventListener('focusin', warmTrains, { once: true });
 
+  // Little × buttons to clear a place without selecting the text first.
+  const syncClear = () => form.querySelectorAll('[data-clear]').forEach((b) => (b.hidden = !$(`#${b.dataset.clear}`).value));
+  for (const id of ['from', 'to']) $(`#${id}`).addEventListener('input', syncClear);
+  form.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-clear]');
+    if (!b) return;
+    (b.dataset.clear === 'from' ? fromAC : toAC).set(null);
+    prefetch();
+    syncClear();
+    $(`#${b.dataset.clear}`).focus();
+  });
+
   const [d, t] = defaultDateTime();
   dateEl.value = d;
   dateEl.min = d;
@@ -62,6 +74,7 @@ export function initSearchForm({ onSubmit, setStatus }) {
     toAC.set(a);
     if (!b) $('#from').value = bText;
     if (!a) $('#to').value = aText;
+    syncClear();
   });
 
   $('#locate').addEventListener('click', () => {
@@ -70,6 +83,7 @@ export function initSearchForm({ onSubmit, setStatus }) {
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         fromAC.set(await reversePlace({ lat: pos.coords.latitude, lon: pos.coords.longitude }));
+        syncClear();
         setStatus('');
       },
       () => setStatus('Could not get your location. Please type a starting point.', true),
@@ -104,6 +118,7 @@ export function initSearchForm({ onSubmit, setStatus }) {
     set(trip) {
       fromAC.set(trip.from);
       toAC.set(trip.to);
+      syncClear();
       if (trip.when) {
         const [dd, tt] = trip.when.split('T');
         dateEl.value = dd;
