@@ -294,8 +294,26 @@ sortEl.addEventListener('change', () => {
   state.filters.sort = sortEl.value;
   refresh();
 });
-$('#filters-toggle').addEventListener('click', () => $('#filters').classList.toggle('open'));
-const drawer = (open) => { $('#filters').classList.toggle('open', open); document.body.classList.toggle('drawer-open', open); };
+let lastFocus = null;
+/** Phone filter drawer: dims the page, locks scrolling, moves focus in and puts it back on close. */
+const drawer = (open) => {
+  const f = $('#filters');
+  if (open === f.classList.contains('open')) return;
+  f.classList.toggle('open', open);
+  document.body.classList.toggle('drawer-open', open);
+  if (open) {
+    lastFocus = document.activeElement;
+    f.setAttribute('role', 'dialog');
+    f.setAttribute('aria-modal', 'true');
+    f.querySelector('[data-close], button, input')?.focus({ preventScroll: true });
+  } else {
+    f.removeAttribute('role');
+    f.removeAttribute('aria-modal');
+    lastFocus?.focus?.({ preventScroll: true });
+    lastFocus = null;
+  }
+};
+$('#filters-toggle').addEventListener('click', () => drawer(!$('#filters').classList.contains('open')));
 $('#mb-filters').addEventListener('click', () => drawer(true));
 $('#filters').addEventListener('click', (e) => e.target.closest('[data-close]') && drawer(false));
 addEventListener('keydown', (e) => e.key === 'Escape' && drawer(false));

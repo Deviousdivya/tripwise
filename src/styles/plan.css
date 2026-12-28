@@ -249,3 +249,4 @@ body.map-full { overflow: hidden; }
 button.pick { font: inherit; color: inherit; text-align: left; cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
 button.pick:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: var(--shadow-md); }
 .opt { scroll-margin-top: 92px; }
+body.drawer-open { overflow: hidden; }
