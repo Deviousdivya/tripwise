@@ -251,3 +251,5 @@ button.pick:hover { transform: translateY(-2px); border-color: var(--brand); box
 .opt { scroll-margin-top: 92px; }
 body.drawer-open { overflow: hidden; }
 body:not(.has-results) .mobile-bar { display: none !important; }
+.f-apply { display: none; }
+@media (max-width: 820px) { .filters .f-apply { display: block; position: sticky; bottom: 0; padding: 12px 0 4px; background: linear-gradient(180deg, rgb(255 255 255 / 0), #fff 30%); margin-top: 8px; } .f-apply .btn { width: 100%; } }

@@ -139,6 +139,8 @@ function refresh({ rebuild = false } = {}) {
     });
     $('#filters').scrollTop = keep;
   }
+  const apply = $('#filters [data-apply]');
+  if (apply) apply.textContent = visible.length ? `Show ${visible.length} option${visible.length === 1 ? '' : 's'}` : 'No matches: adjust filters';
 
   if (!visible.some((o) => o.mode.id === state.selectedId)) state.selectedId = visible[0]?.mode.id ?? null;
   renderResults(
