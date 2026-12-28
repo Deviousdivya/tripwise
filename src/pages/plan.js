@@ -164,6 +164,22 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+/** Last resort when the clipboard API is blocked: copy through a hidden field. */
+function legacyCopy(text) {
+  const ta = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+  document.body.append(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
+}
+
 async function shareLink() {
   const url = `${location.origin}${location.pathname}?${encodeTrip(state.trip)}`;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
@@ -178,7 +194,11 @@ async function shareLink() {
     await navigator.clipboard.writeText(url);
     toast('Link copied to clipboard');
   } catch {
-    setStatus(url);
+    if (legacyCopy(url)) toast('Link copied to clipboard');
+    else {
+      toast('Copy blocked. The link is in the address bar.');
+      history.replaceState(null, '', url);
+    }
   }
 }
 
@@ -279,6 +299,16 @@ $('#mb-filters').addEventListener('click', () => drawer(true));
 $('#filters').addEventListener('click', (e) => e.target.closest('[data-close]') && drawer(false));
 addEventListener('keydown', (e) => e.key === 'Escape' && drawer(false));
 document.addEventListener('click', (e) => { if (document.body.classList.contains('drawer-open') && !e.target.closest('#filters, #mb-filters')) drawer(false); });
+// Summary tiles (best, cheapest, fastest) jump to that option's card and open it.
+$('#summary').addEventListener('click', (e) => {
+  const tile = e.target.closest('[data-pick]');
+  if (!tile) return;
+  const card = document.querySelector(`.opt[data-id="${tile.dataset.pick}"]`);
+  if (!card) return toast('That option is hidden by your filters. Reset the filters to see it.');
+  if (!card.classList.contains('open')) card.querySelector('[data-toggle]').click();
+  document.querySelector(`.opt[data-id="${tile.dataset.pick}"]`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 $('#mb-map').addEventListener('click', () => $('.map-col').scrollIntoView({ behavior: 'smooth', block: 'center' }));
 window.addEventListener('resize', resizeMap);
 
