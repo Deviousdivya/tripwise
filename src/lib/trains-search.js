@@ -43,9 +43,9 @@ function nearestStations(index, point) {
     .map((s) => ({ ...s, rank: s.km - 5 * Math.log2(1 + index.stops.get(s.i).length) }))
     .sort((a, b) => a.rank - b.rank)
     .slice(0, MAX_CANDIDATES);
-  // Never settle for a station far beyond the closest one: it just moves the trip onto the road.
+  // Only stations that belong to the place you asked about: a halt in the next town (say Modinagar for a Muradnagar trip) is a different journey.
   const closest = Math.min(...near.map((s) => s.km));
-  return near.filter((s) => s.km <= closest + 25);
+  return near.filter((s) => s.km <= closest + 5);
 }
 
 /**
