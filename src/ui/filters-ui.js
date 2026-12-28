@@ -95,7 +95,8 @@ export function renderFilters(container, { options, bounds, state, onChange }) {
       <label class="f-check"><input type="checkbox" id="f-night" ${state.avoidNight ? 'checked' : ''} />${icon('moon', { size: 18 })}<span>Avoid night arrivals</span></label>
       ${facets.hasFlight ? `<label class="f-check"><input type="checkbox" id="f-nonstop" ${state.nonstop ? 'checked' : ''} />${icon('flight', { size: 18 })}<span>Non-stop flights only</span></label>` : ''}
       <label class="f-check"><input type="checkbox" id="f-exact" ${state.exactOnly ? 'checked' : ''} />${icon('shield', { size: 18 })}<span>Published or live fares only</span></label>
-    </div>`;
+    </div>
+    <div class="f-apply only-mobile"><button type="button" class="btn btn-primary" data-close data-apply>Show results</button></div>`;
 
   const priceEl = container.querySelector('#f-price');
   const timeEl = container.querySelector('#f-time');
