@@ -8,7 +8,7 @@ const when = new Date(2026, 5, 10, 8, 0);
 const DELHI = { lat: 28.6139, lon: 77.209, label: 'Delhi' };
 const JAIPUR = { lat: 26.9124, lon: 75.7873, label: 'Jaipur' };
 const trains = [
-  { number: '12015', name: 'Ajmer Shatabdi', kind: 'Shatabdi', classes: ['CC'], from: { code: 'NDLS', name: 'NEW DELHI', accessKm: 3 }, to: { code: 'JP', name: 'JAIPUR', accessKm: 4 }, depMin: 365, durationMin: 265, km: 310 },
+  { number: '12015', name: 'Ajmer Shatabdi', kind: 'Shatabdi', classes: ['CC'], from: { code: 'NDLS', name: 'NEW DELHI', accessKm: 3 }, to: { code: 'JP', name: 'JAIPUR', accessKm: 4 }, depMin: 600, durationMin: 265, km: 310 },
   { number: '19666', name: 'Udaipur Express', kind: 'Express', classes: ['SL', '3A'], from: { code: 'DEE', name: 'DELHI', accessKm: 6 }, to: { code: 'JP', name: 'JAIPUR', accessKm: 4 }, depMin: 1260, durationMin: 330, km: 310 },
 ];
 const ranked = rankOptions(

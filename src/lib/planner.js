@@ -92,6 +92,27 @@ function roadOption(mode, d, pax) {
   };
 }
 
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/**
+ * Keep only the departures on the day that was searched. A train that leaves tomorrow morning is not
+ * an answer for today. An option with nothing left that day is dropped and explained.
+ */
+export function onSearchedDay(options, when) {
+  const kept = [];
+  const dropped = [];
+  for (const o of options) {
+    const legs = o.legs.filter((l) => sameDay(l.vehicleDeparts, when));
+    if (!legs.length) {
+      dropped.push({ mode: o.mode, reason: 'No departure left on the day you searched' });
+      continue;
+    }
+    if (legs.length === o.legs.length) kept.push(o);
+    else kept.push({ ...o, legs, leg: legs[0], moveMin: legs[0].totalMin });
+  }
+  return { kept, dropped };
+}
+
 /**
  * Build every viable option for a journey: cab and bus from the road route, metro / RRTS where a
  * direct line serves both ends, trains from the real
@@ -120,5 +141,6 @@ export function planJourney(d) {
   if (flight) options.push(flight);
   else skipped.push({ mode: FLIGHT, reason: d.from && d.to && !flightPairs(d.from, d.to).length ? 'No scheduled airline route between airports near these places' : 'No flight fits your time window' });
 
-  return { options, skipped };
+  const day = onSearchedDay(options, d.when);
+  return { options: day.kept, skipped: [...skipped, ...day.dropped] };
 }
