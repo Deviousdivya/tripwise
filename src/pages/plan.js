@@ -54,6 +54,7 @@ const form = initSearchForm({ onSubmit: (t) => runSearch(t), setStatus });
 function showResultsView() {
   $('#empty').hidden = true;
   $('#results-view').hidden = false;
+  document.body.classList.add('has-results');
   if (!state.mapReady) {
     initMap($('#map'));
     state.mapReady = true;

@@ -250,3 +250,4 @@ button.pick { font: inherit; color: inherit; text-align: left; cursor: pointer; 
 button.pick:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: var(--shadow-md); }
 .opt { scroll-margin-top: 92px; }
 body.drawer-open { overflow: hidden; }
+body:not(.has-results) .mobile-bar { display: none !important; }
