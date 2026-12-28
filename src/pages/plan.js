@@ -282,6 +282,7 @@ async function runSearch(input) {
   if (stale()) return;
 
   saveRecent(trip);
+  document.title = `${trip.from.label.split(',')[0]} to ${trip.to.label.split(',')[0]} · TripWise`;
   history.replaceState(null, '', `?${encodeTrip(trip)}`);
   setStatus(data.trainsFailed ? 'The train timetable is unreachable right now, so trains are not shown. Try again in a moment.' : '');
 }
