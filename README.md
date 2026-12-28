@@ -64,3 +64,10 @@ src/styles/ dark green and purple theme
 ## License
 
 MIT. Data: DataMeet (open data), OpenFlights (ODbL), GeoNames (CC BY 4.0), © OpenStreetMap contributors.
+
+## Result card interactions
+
+- A card opens and closes in place with its **Show details / Hide details** button (or a click on the card header). Only one card is open at a time, and **Escape** closes it.
+- Inside an open card, each departure opens **under its own row** with its journey and door-to-door breakdown. The card header always shows the next departure, so choosing a later time never rewrites the top of the card, and the page does not jump.
+- Opening a card or a departure also draws that service on the map.
+- The Best / Cheapest / Fastest tiles are buttons that jump to and open that card.
