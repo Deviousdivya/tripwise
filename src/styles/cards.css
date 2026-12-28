@@ -133,3 +133,8 @@ button.more:hover { background: var(--brand-50); }
 .row-more .c-journey { background: var(--surface-2); }
 .row-hint { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: var(--brand-ink); font-weight: 600; }
 .t-meta { align-items: center; }
+.d-price { display: grid; justify-items: end; }
+.d-price .row-hint { margin-left: 0; font-size: 0.74rem; margin-top: 2px; }
+.dep:focus-visible, .train:focus-visible, button.more:focus-visible, button.pick:focus-visible, .opt-main:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.opt-main { -webkit-tap-highlight-color: transparent; }
+.dep, .train, button.pick, button.more, .tab, .chip { touch-action: manipulation; }
