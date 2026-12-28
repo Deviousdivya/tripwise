@@ -39,6 +39,7 @@ const OVERLAYS = {
   stations: {
     label: 'Metro & RRTS stations',
     icon: 'metro',
+    needs: ['metro', 'rrts'],
     build: (map) =>
       viewportLayer(map, stationPoints, (p) =>
         L.circleMarker([p.lat, p.lon], { radius: 5, color: '#fff', weight: 1.5, fillColor: '#34d399', fillOpacity: 0.95 }).bindTooltip(p.name, { className: 'tw-tip', direction: 'top' }),
@@ -47,6 +48,7 @@ const OVERLAYS = {
   airports: {
     label: 'Airports',
     icon: 'flight',
+    needs: ['flight'],
     build: (map) =>
       viewportLayer(map, airports, (p) =>
         L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', html: `<div class="tw-apt">${p.iata}</div>`, iconSize: [34, 20], iconAnchor: [17, 10] }), keyboard: false }).bindTooltip(p.name, { className: 'tw-tip', direction: 'top' }),
@@ -62,9 +64,10 @@ export function addMapTools(map, getBounds) {
   const ctl = L.control({ position: 'topleft' });
   let locMarker;
   const active = new Map();
+  let box;
 
   ctl.onAdd = () => {
-    const box = L.DomUtil.create('div', 'tw-tools');
+    box = L.DomUtil.create('div', 'tw-tools');
     const btn = (id, ic, label) => `<button type="button" data-tool="${id}" title="${label}" aria-label="${label}" aria-pressed="false">${icon(ic, { size: 18 })}</button>`;
     box.innerHTML = [
       btn('fit', 'route', 'Fit the whole route'),
@@ -108,6 +111,22 @@ export function addMapTools(map, getBounds) {
   };
   ctl.addTo(map);
 
+  /** Show only the overlays that matter for the modes this trip really has. */
+  function setModes(ids) {
+    const have = new Set(ids);
+    for (const [id, o] of Object.entries(OVERLAYS)) {
+      const relevant = o.needs.some((m) => have.has(m));
+      const b = box.querySelector(`[data-tool="${id}"]`);
+      b.hidden = !relevant;
+      if (!relevant && active.has(id)) {
+        active.get(id).off();
+        active.delete(id);
+        b.setAttribute('aria-pressed', 'false');
+      }
+    }
+  }
+  setModes([]);
+
   map.on('locationfound', (e) => {
     locMarker?.remove();
     locMarker = L.circleMarker(e.latlng, { radius: 8, color: '#fff', weight: 3, fillColor: '#3b82f6', fillOpacity: 1 }).bindTooltip('You are here', { className: 'tw-tip' }).addTo(map);
@@ -115,4 +134,5 @@ export function addMapTools(map, getBounds) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && document.body.classList.contains('map-full')) ctl.getContainer().querySelector('[data-tool="full"]').click();
   });
+  return { setModes };
 }

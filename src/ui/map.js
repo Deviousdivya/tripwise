@@ -4,6 +4,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { addMapTools } from './map-tools.js';
 
 let map;
+let tools;
+let pendingModes;
 let layer;
 let lastBounds;
 
@@ -54,7 +56,8 @@ export function initMap(el) {
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addTo(map);
   addLegend(map);
-  addMapTools(map, () => lastBounds);
+  tools = addMapTools(map, () => lastBounds);
+  if (pendingModes) tools.setModes(pendingModes);
   layer = L.layerGroup().addTo(map);
   return map;
 }
@@ -187,6 +190,12 @@ export function drawJourney({ from, to, path, alternatives = [], dashed = false,
   lastBounds = bounds;
   map.fitBounds(bounds.pad(0.18), { maxZoom: 13, animate: true, duration: 0.8 });
   return main;
+}
+
+/** Offer only the map overlays that fit the modes this trip has (no airports without a flight). */
+export function setMapModes(ids) {
+  pendingModes = ids;
+  tools?.setModes(ids);
 }
 
 export function resizeMap() {
