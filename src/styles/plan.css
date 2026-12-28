@@ -244,3 +244,8 @@ body.map-full { overflow: hidden; }
 @media (max-width: 820px) { .results-view { padding-bottom: 96px; } .avail-panel, .source-panel { padding: 16px 14px; } }
 .mobile-bar { transition: transform 0.25s, opacity 0.25s; }
 .mobile-bar.away { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
+
+/* Summary tiles are buttons now */
+button.pick { font: inherit; color: inherit; text-align: left; cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+button.pick:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: var(--shadow-md); }
+.opt { scroll-margin-top: 92px; }
