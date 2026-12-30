@@ -1,10 +1,23 @@
 {
+  "id": "/",
   "name": "TripWise",
   "short_name": "TripWise",
-  "description": "Compare routes, time and cost for any journey.",
-  "start_url": "/",
+  "description": "Compare every real way to travel in India: cab, bus, metro, RRTS, train and flight.",
+  "start_url": "/plan/",
+  "scope": "/",
   "display": "standalone",
+  "lang": "en-IN",
+  "categories": ["travel", "navigation"],
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Plan a trip", "url": "/plan/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Popular routes", "url": "/routes/" }
+  ]
 }
