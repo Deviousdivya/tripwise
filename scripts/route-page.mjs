@@ -163,9 +163,11 @@ ${footer()}
 `;
 }
 
+const LASTMOD = new Date().toISOString().slice(0, 10);
+
 export function renderSitemap(routes) {
-  const urls = [`${SITE_URL}/`, `${SITE_URL}/plan/`, `${SITE_URL}/routes/`, `${SITE_URL}/sources/`, ...routes.map(([a, b]) => `${SITE_URL}/routes/${routeSlug(a, b)}/`)];
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/plan/`, `${SITE_URL}/routes/`, `${SITE_URL}/sources/`, `${SITE_URL}/privacy/`, ...routes.map(([a, b]) => `${SITE_URL}/routes/${routeSlug(a, b)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${u}</loc></url>`)
+    .map((u) => `  <url><loc>${u}</loc><lastmod>${LASTMOD}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`;
 }
