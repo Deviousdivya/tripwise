@@ -26,6 +26,6 @@ describe('static route pages', () => {
   });
   it('builds a sitemap including every route', () => {
     const xml = renderSitemap(POPULAR_ROUTES);
-    expect(xml.match(/<loc>/g)).toHaveLength(POPULAR_ROUTES.length + 4);
+    expect(xml.match(/<loc>/g)).toHaveLength(POPULAR_ROUTES.length + 5);
   });
 });
