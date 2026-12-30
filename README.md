@@ -71,3 +71,10 @@ MIT. Data: DataMeet (open data), OpenFlights (ODbL), GeoNames (CC BY 4.0), © Op
 - Inside an open card, each departure opens **under its own row** with its journey and door-to-door breakdown. The card header always shows the next departure, so choosing a later time never rewrites the top of the card, and the page does not jump.
 - Opening a card or a departure also draws that service on the map.
 - The Best / Cheapest / Fastest tiles are buttons that jump to and open that card.
+
+## SEO and sharing
+
+- Every page has a unique title and description, a canonical URL, a 1200x630 share card (`public/og.png`, made from `scripts/assets/og.html`), PNG app icons and breadcrumb data. The landing page adds Organization, WebSite, WebApplication and FAQ data. Generated route pages add FAQ and breadcrumb data.
+- `sitemap.xml` is generated at build time with a `lastmod` per URL and lists the privacy page and every route page.
+- `tests/seo-pages.test.js` and `tests/sitemap.test.js` check these so a page cannot ship without them.
+- `/privacy/` states what is stored locally and which open services receive part of a search.
