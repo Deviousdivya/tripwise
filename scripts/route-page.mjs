@@ -121,7 +121,15 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:url" content="${url}" />
+<meta property="og:site_name" content="TripWise" />
+<meta property="og:image" content="${SITE_URL}/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${esc(title)}" />
+<meta name="twitter:description" content="${esc(description)}" />
+<meta name="twitter:image" content="${SITE_URL}/og.png" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/icon-180.png" />
+<link rel="manifest" href="/site.webmanifest" />
 ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
