@@ -48,6 +48,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         plan: resolve(import.meta.dirname, 'plan/index.html'),
         sources: resolve(import.meta.dirname, 'sources/index.html'),
+        privacy: resolve(import.meta.dirname, 'privacy/index.html'),
         routes: resolve(import.meta.dirname, 'routes/index.html'),
         notfound: resolve(import.meta.dirname, '404.html'),
       },
