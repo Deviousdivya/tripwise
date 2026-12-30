@@ -28,7 +28,7 @@ export function footer() {
       <p>Every real way to get from A to B — cab, bus, metro, RRTS, train and flight — compared in one place.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
-      <a href="/plan/">Plan a trip</a><a href="/routes/">Popular routes</a><a href="/sources/">Data sources</a>
+      <a href="/plan/">Plan a trip</a><a href="/routes/">Popular routes</a><a href="/sources/">Data sources</a><a href="/privacy/">Privacy</a>
     </nav>
     <p class="fine">Timetables come from open datasets; fares marked <em>Estimated</em> are not live prices. Always confirm with the operator before booking. Maps © OpenFreeMap, OpenMapTiles, Esri, OpenStreetMap contributors. Places © GeoNames. © 2026 TripWise.</p>
   </div>
