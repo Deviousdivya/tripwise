@@ -3,11 +3,12 @@ import { formatDay, formatDistance, formatDuration, formatMoney } from '../utils
 import { icon } from './icons.js';
 import { legPrice } from '../lib/price-display.js';
 import { moneyRange } from './results.js';
+import { dayName, dayOffset } from '../utils/dates.js';
 
 const city = (p) => esc(p.label.split(',')[0]);
 
 /** Trip header: route, distance, date and quick picks. */
-export function renderSummary(el, { trip, straightKm, car, ranked, onShare }) {
+export function renderSummary(el, { trip, straightKm, car, ranked, onShare, onDay }) {
   const cheapest = ranked.find((o) => o.tags.includes('Cheapest'));
   const fastest = ranked.find((o) => o.tags.includes('Fastest'));
   const best = ranked[0];
@@ -36,6 +37,17 @@ export function renderSummary(el, { trip, straightKm, car, ranked, onShare }) {
       </div>
       <div class="picks">${picks.join('')}</div>
     </div>
-    <div class="actions"><button type="button" class="ghost" id="copy">${icon('share', { size: 16 })}Copy link</button></div>`;
+    <div class="actions">
+      <div class="day-nav" role="group" aria-label="Change travel day">
+        <button type="button" data-day="-1" aria-label="Previous day" ${dayOffset(trip.when) <= 0 ? 'disabled' : ''}>${icon('chevron', { size: 16, cls: 'prev' })}</button>
+        <span aria-live="polite">${esc(dayName(trip.when))}</span>
+        <button type="button" data-day="1" aria-label="Next day">${icon('chevron', { size: 16, cls: 'next' })}</button>
+      </div>
+      <button type="button" class="ghost" id="copy">${icon('share', { size: 16 })}Copy link</button>
+    </div>`;
   el.querySelector('#copy').onclick = onShare;
+  el.querySelector('.day-nav').onclick = (e) => {
+    const b = e.target.closest('[data-day]');
+    if (b && !b.disabled) onDay?.(Number(b.dataset.day));
+  };
 }
