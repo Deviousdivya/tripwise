@@ -4,6 +4,7 @@ import { reversePlace } from '../services/geocode.js';
 import { createAutocomplete } from './autocomplete.js';
 import { prefetchTrip, warmTrains } from '../lib/prefetch.js';
 import { icon } from './icons.js';
+import { dayOffset, earliestDay, shiftDay } from '../utils/dates.js';
 
 const MAX_PAX = 12;
 
@@ -56,6 +57,29 @@ export function initSearchForm({ onSubmit, setStatus }) {
   dateEl.value = d;
   dateEl.min = d;
   timeEl.value = t;
+
+  // Today / Tomorrow / Now shortcuts next to the date and time.
+  const syncQuick = () => {
+    const off = dayOffset(`${dateEl.value}T${timeEl.value || '00:00'}`);
+    form.querySelectorAll('[data-qd]').forEach((b) => b.classList.toggle('on', Number(b.dataset.qd) === off));
+  };
+  form.addEventListener('click', (e) => {
+    const day = e.target.closest('[data-qd]');
+    const now = e.target.closest('[data-now]');
+    if (day) {
+      const n = Number(day.dataset.qd);
+      const base = shiftDay(`${earliestDay()}T${timeEl.value || '08:00'}`, n);
+      dateEl.value = base.slice(0, 10);
+      // Today at a clock time that has gone by: move to the next quarter hour.
+      if (n === 0 && new Date(base).getTime() < Date.now()) timeEl.value = defaultDateTime()[1];
+    } else if (now) {
+      [dateEl.value, timeEl.value] = defaultDateTime();
+    } else return;
+    syncQuick();
+  });
+  dateEl.addEventListener('change', syncQuick);
+  timeEl.addEventListener('change', syncQuick);
+  syncQuick();
 
   const setPax = (n) => {
     const v = Math.min(MAX_PAX, Math.max(1, n));
@@ -123,6 +147,7 @@ export function initSearchForm({ onSubmit, setStatus }) {
         const [dd, tt] = trip.when.split('T');
         dateEl.value = dd;
         timeEl.value = tt;
+        syncQuick();
       }
       setPax(trip.pax ?? 1);
     },
