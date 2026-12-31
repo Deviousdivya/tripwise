@@ -68,3 +68,16 @@ describe('result card interaction markup', () => {
     expect(cardHtml(rrts, ctx, true, 0, { open: false })).not.toContain('opt-details');
   });
 });
+
+describe('opened departure actions', () => {
+  const [rrts] = rankOptions(buildTransitOptions(MEERUT, MURADNAGAR, when, 1));
+  it('offers calendar and copy buttons only inside an opened row', () => {
+    const key = String(rrts.legs[0].vehicleDeparts.getTime());
+    const open = cardHtml(rrts, ctx, true, 0, { open: true, openRow: key });
+    expect(open).toContain('data-ics');
+    expect(open).toContain('data-copy');
+    expect(open).toContain(`class="row-actions" data-key="${key}"`);
+    const closed = cardHtml(rrts, ctx, true, 0, { open: true, openRow: null });
+    expect(closed).not.toContain('data-ics');
+  });
+});
