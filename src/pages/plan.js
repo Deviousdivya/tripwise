@@ -3,13 +3,13 @@ import { $, esc } from '../utils/dom.js';
 import { formatDistance, formatDuration } from '../utils/format.js';
 import { breakdown } from '../lib/time-breakdown.js';
 import { haversineKm } from '../utils/geo.js';
-import { planJourney } from '../lib/planner.js';
+import { DAY_OVER, planJourney } from '../lib/planner.js';
 import { rankOptions } from '../lib/ranking.js';
 import { DEFAULT_FILTERS, SORTS, applyFilters, filterBounds, legKey, sortOptions } from '../lib/filters.js';
 import { saveRecent } from '../lib/storage.js';
 import { decodeTrip, encodeTrip } from '../lib/share.js';
 import { searchLocal } from '../lib/places.js';
-import { shiftDay } from '../utils/dates.js';
+import { atClock, shiftDay } from '../utils/dates.js';
 import { getRoutes, getTrains } from '../lib/prefetch.js';
 import { flightPairs } from '../lib/flights.js';
 import { fetchLiveFlights } from '../services/flights.js';
@@ -243,8 +243,12 @@ async function runSearch(input) {
       liveFlights: data.liveFlights,
     });
     if (!options.length) {
-      $('#results').innerHTML = '';
-      return setStatus('No transport option found for that trip. Try a different time or place.', true);
+      const over = skipped.some((s) => s.reason === DAY_OVER);
+      $('#results').innerHTML = over
+        ? `<div class="empty"><h3>Nothing is left for this trip today</h3><p>Every scheduled service for this trip has already gone or leaves on another day. Services that run tomorrow are not shown here.</p><button type="button" class="btn btn-primary" data-go="1" data-early>See tomorrow from 5 am</button></div>`
+        : '';
+      $('#availability').hidden = true;
+      return setStatus(over ? '' : 'No transport option found for that trip. Try a different time or place.', !over);
     }
     const keepFilters = first ? { ...DEFAULT_FILTERS, sort: 'recommended', modes: [], windows: [], classes: [], kinds: [] } : state.filters;
     Object.assign(state, {
@@ -294,8 +298,10 @@ async function runSearch(input) {
 }
 
 /** Search the same trip a day earlier or later, keeping the clock time. */
-function changeDay(days) {
-  applyAndSearch({ ...state.trip, when: shiftDay(state.trip.when, days) });
+function changeDay(days, early = false) {
+  const when = shiftDay(state.trip.when, days);
+  // "See tomorrow" starts from early morning so the whole day is shown, not just the evening.
+  applyAndSearch({ ...state.trip, when: early ? atClock(when, '05:00') : when });
 }
 
 function applyAndSearch(t) {
@@ -333,6 +339,12 @@ $('#mb-filters').addEventListener('click', () => drawer(true));
 $('#filters').addEventListener('click', (e) => e.target.closest('[data-close]') && drawer(false));
 addEventListener('keydown', (e) => e.key === 'Escape' && drawer(false));
 document.addEventListener('click', (e) => { if (document.body.classList.contains('drawer-open') && !e.target.closest('#filters, #mb-filters')) drawer(false); });
+// "See tomorrow" links inside the results area (availability panel and the empty state).
+$('#results-view').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go]');
+  if (b) changeDay(Number(b.dataset.go), 'early' in b.dataset);
+});
+
 // Summary tiles (best, cheapest, fastest) jump to that option's card and open it.
 $('#summary').addEventListener('click', (e) => {
   const tile = e.target.closest('[data-pick]');
