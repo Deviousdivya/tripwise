@@ -92,6 +92,8 @@ function roadOption(mode, d, pax) {
   };
 }
 
+export const DAY_OVER = 'No departure left on the day you searched';
+
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 /**
@@ -104,7 +106,7 @@ export function onSearchedDay(options, when) {
   for (const o of options) {
     const legs = o.legs.filter((l) => sameDay(l.vehicleDeparts, when));
     if (!legs.length) {
-      dropped.push({ mode: o.mode, reason: 'No departure left on the day you searched' });
+      dropped.push({ mode: o.mode, reason: DAY_OVER });
       continue;
     }
     if (legs.length === o.legs.length) kept.push(o);
