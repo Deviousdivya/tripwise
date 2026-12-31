@@ -399,6 +399,20 @@ else {
   }
 }
 
+// "?" lists the keyboard shortcuts.
+{
+  const panel = Object.assign(document.createElement('div'), { className: 'shortcuts', hidden: true, role: 'dialog' });
+  panel.setAttribute('aria-label', 'Keyboard shortcuts');
+  panel.innerHTML = '<h2>Keyboard shortcuts</h2><dl><dt><kbd>/</kbd></dt><dd>Search for a place</dd><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd><dt><kbd>Esc</kbd></dt><dd>Close an open card, filters or full screen map</dd><dt><kbd>Enter</kbd></dt><dd>Open the highlighted card or departure</dd></dl><button type="button" class="ghost" data-x>Close</button>';
+  document.body.append(panel);
+  const set = (on) => (panel.hidden = !on);
+  panel.onclick = (e) => e.target.closest('[data-x]') && set(false);
+  addEventListener('keydown', (e) => {
+    if (e.key === '?' && !/input|textarea|select/i.test(document.activeElement?.tagName)) set(panel.hidden);
+    else if (e.key === 'Escape') set(false);
+  });
+}
+
 // Slide the floating Filters / Map bar away once the footer is on screen so it never covers text.
 {
   const bar = document.querySelector('.mobile-bar');
