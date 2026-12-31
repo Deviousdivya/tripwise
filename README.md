@@ -78,3 +78,9 @@ MIT. Data: DataMeet (open data), OpenFlights (ODbL), GeoNames (CC BY 4.0), © Op
 - `sitemap.xml` is generated at build time with a `lastmod` per URL and lists the privacy page and every route page.
 - `tests/seo-pages.test.js` and `tests/sitemap.test.js` check these so a page cannot ship without them.
 - `/privacy/` states what is stored locally and which open services receive part of a search.
+
+## Days, calendar and sharing
+
+- Results are for the **day you searched**. The summary has previous and next day buttons, the date field has Today, Tomorrow and Now shortcuts (dates up to 120 days ahead), and a mode with nothing left today offers **See tomorrow** (from 5 am).
+- Open any departure to **Add to calendar** (a standards-compliant `.ics` file, `src/lib/ics.js`) or **Copy details** (a plain-text summary with a link back to the plan, `src/lib/trip-text.js`).
+- Press **?** on the planner for the keyboard shortcuts.
