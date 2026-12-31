@@ -138,3 +138,5 @@ button.more:hover { background: var(--brand-50); }
 .dep:focus-visible, .train:focus-visible, button.more:focus-visible, button.pick:focus-visible, .opt-main:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .opt-main { -webkit-tap-highlight-color: transparent; }
 .dep, .train, button.pick, button.more, .tab, .chip { touch-action: manipulation; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.row-actions .ghost { font-size: 0.8rem; padding: 7px 13px; }
