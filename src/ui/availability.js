@@ -3,6 +3,10 @@ import { esc } from '../utils/dom.js';
 import { formatClock, titleCase } from '../utils/format.js';
 import { MODE_ICON, icon } from './icons.js';
 
+/** Must match the reason planner.js gives when a mode has no departure left on the searched day. */
+import { DAY_OVER } from '../lib/planner.js';
+const TODAY_OVER = DAY_OVER;
+
 const NO_LINE = {
   metro: 'No metro line serves both places',
   rrts: 'No RRTS (Namo Bharat) station at both ends',
@@ -31,7 +35,9 @@ export function renderAvailability(el, { ranked, skipped = [] }) {
       return `<li class="av yes"><span class="av-ico">${icon(MODE_ICON[m.id], { size: 18 })}</span><div><b>${esc(m.label)}</b><span>${esc(detail)}</span></div><i class="av-state">Available</i></li>`;
     }
     const reason = why.get(m.id) ?? NO_LINE[m.id] ?? 'Not available for this trip';
-    return `<li class="av no"><span class="av-ico">${icon(MODE_ICON[m.id], { size: 18 })}</span><div><b>${esc(m.label)}</b><span>${esc(reason)}</span></div><i class="av-state">Not available</i></li>`;
+    // A mode that ran out of departures today may well run tomorrow: offer to check.
+    const later = reason === TODAY_OVER ? ` <button type="button" class="link" data-go="1" data-early>See tomorrow</button>` : '';
+    return `<li class="av no"><span class="av-ico">${icon(MODE_ICON[m.id], { size: 18 })}</span><div><b>${esc(m.label)}</b><span>${esc(reason)}${later}</span></div><i class="av-state">Not available</i></li>`;
   });
   el.hidden = false;
   el.innerHTML = `<h2>What serves this trip</h2><ul class="av-list">${rows.join('')}</ul>`;
