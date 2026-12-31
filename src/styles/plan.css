@@ -272,3 +272,10 @@ body.map-full .mobile-bar { display: none !important; }
 .day-nav .next { transform: rotate(-90deg); }
 @media (max-width: 820px) { .trip-summary .actions { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; } }
 #summary h2:focus { outline: none; }
+.shortcuts { position: fixed; z-index: 4500; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 380px); background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: var(--shadow-lg); }
+.shortcuts[hidden] { display: none; }
+.shortcuts h2 { font-size: 1.1rem; margin-bottom: 12px; }
+.shortcuts dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0 0 16px; font-size: 0.88rem; }
+.shortcuts dt { text-align: right; }
+.shortcuts dd { margin: 0; color: var(--ink-soft); }
+kbd { font: 600 0.78rem var(--font-body); background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; }
