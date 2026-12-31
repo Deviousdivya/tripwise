@@ -9,6 +9,7 @@ import { DEFAULT_FILTERS, SORTS, applyFilters, filterBounds, legKey, sortOptions
 import { saveRecent } from '../lib/storage.js';
 import { decodeTrip, encodeTrip } from '../lib/share.js';
 import { searchLocal } from '../lib/places.js';
+import { shiftDay } from '../utils/dates.js';
 import { getRoutes, getTrains } from '../lib/prefetch.js';
 import { flightPairs } from '../lib/flights.js';
 import { fetchLiveFlights } from '../services/flights.js';
@@ -254,7 +255,7 @@ async function runSearch(input) {
       selectedId: first ? null : state.selectedId,
       picks: first ? {} : state.picks,
     });
-    renderSummary($('#summary'), { trip, straightKm, car, ranked: state.ranked, onShare: shareLink });
+    renderSummary($('#summary'), { trip, straightKm, car, ranked: state.ranked, onShare: shareLink, onDay: changeDay });
     refresh({ rebuild: true });
     renderAvailability($('#availability'), { ranked: state.ranked, skipped });
     renderSourcesPanel($('#sources-used'), state.ranked);
@@ -290,6 +291,11 @@ async function runSearch(input) {
     retry.onclick = () => runSearch(input);
     statusEl.append(retry);
   }
+}
+
+/** Search the same trip a day earlier or later, keeping the clock time. */
+function changeDay(days) {
+  applyAndSearch({ ...state.trip, when: shiftDay(state.trip.when, days) });
 }
 
 function applyAndSearch(t) {
