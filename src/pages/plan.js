@@ -265,6 +265,14 @@ async function runSearch(input) {
     refresh({ rebuild: true });
     renderAvailability($('#availability'), { ranked: state.ranked, skipped });
     renderSourcesPanel($('#sources-used'), state.ranked);
+    if (first) {
+      // Screen readers and keyboard users land on the new trip heading instead of staying in the form.
+      const h = $('#summary h2');
+      if (h) {
+        h.tabIndex = -1;
+        h.focus({ preventScroll: true });
+      }
+    }
     first = false;
   };
 
