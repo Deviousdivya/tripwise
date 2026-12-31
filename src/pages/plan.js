@@ -162,6 +162,8 @@ function refresh({ rebuild = false } = {}) {
   drawOption(visible.find((o) => o.mode.id === state.selectedId));
 }
 
+document.addEventListener('tw-toast', (e) => toast(e.detail));
+
 function toast(msg) {
   const t = $('#toast');
   t.textContent = msg;
