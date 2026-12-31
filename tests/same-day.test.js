@@ -16,3 +16,15 @@ describe('onSearchedDay', () => {
     expect(dropped[0].reason).toMatch(/day you searched/);
   });
 });
+
+describe('planJourney late in the evening', () => {
+  it('keeps always-available modes and explains the scheduled ones that ran out', async () => {
+    const { planJourney, DAY_OVER } = await import('../src/lib/planner.js');
+    const from = { lat: 28.9845, lon: 77.7064, label: 'Meerut' };
+    const to = { lat: 28.7807, lon: 77.4986, label: 'Muradnagar' };
+    const { options, skipped } = planJourney({ from, to, straightKm: 25, roadKm: 34, carMinutes: 40, pax: 1, when: new Date(2026, 11, 31, 23, 50) });
+    expect(options.some((o) => o.mode.id === 'cab')).toBe(true);
+    expect(options.some((o) => o.mode.id === 'rrts')).toBe(false);
+    expect(skipped.some((s) => s.mode.id === 'rrts' && s.reason === DAY_OVER)).toBe(true);
+  });
+});
