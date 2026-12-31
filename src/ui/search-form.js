@@ -56,6 +56,8 @@ export function initSearchForm({ onSubmit, setStatus }) {
   const [d, t] = defaultDateTime();
   dateEl.value = d;
   dateEl.min = d;
+  // Timetables are not published beyond a few months, so do not invite a date years away.
+  dateEl.max = shiftDay(`${d}T00:00`, 120).slice(0, 10);
   timeEl.value = t;
 
   // Today / Tomorrow / Now shortcuts next to the date and time.
