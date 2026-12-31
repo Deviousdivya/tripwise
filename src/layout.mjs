@@ -49,11 +49,11 @@ export function searchForm() {
     <ul id="to-list" class="suggest" role="listbox" hidden></ul>
   </div>
   <div class="s-field s-date">
-    <label for="date">Date</label>
+    <div class="lbl-row"><label for="date">Date</label><span class="qd" role="group" aria-label="Quick dates"><button type="button" data-qd="0">Today</button><button type="button" data-qd="1">Tomorrow</button></span></div>
     <div class="inp"><span data-icon="calendar"></span><input id="date" type="date" required /></div>
   </div>
   <div class="s-field s-time">
-    <label for="time">Leave at</label>
+    <div class="lbl-row"><label for="time">Leave at</label><span class="qd"><button type="button" data-now>Now</button></span></div>
     <div class="inp"><span data-icon="clock"></span><input id="time" type="time" required /></div>
   </div>
   <div class="s-field s-pax">
