@@ -6,6 +6,9 @@ import { fareBasis, legPrice, rangeOf } from '../lib/price-display.js';
 import { accessLabels, breakdown, vehicleArrives } from '../lib/time-breakdown.js';
 import { countUp } from './motion.js';
 import { createCardState } from './card-state.js';
+import { buildIcs } from '../lib/ics.js';
+import { tripText } from '../lib/trip-text.js';
+import { encodeTrip } from '../lib/share.js';
 
 export { fareBasis };
 
@@ -111,7 +114,7 @@ const legId = (l) => String(l.vehicleDeparts.getTime());
 /** What a row shows when opened: its own journey and door-to-door breakdown, right under it. */
 function rowMore(o, l, isOpen, ctx) {
   if (!isOpen) return '';
-  return `<div class="row-more">${journeyBlock(o, l, ctx)}</div>`;
+  return `<div class="row-more">${journeyBlock(o, l, ctx)}<div class="row-actions" data-key="${legId(l)}"><button type="button" class="ghost" data-ics>${icon('calendar', { size: 15 })}Add to calendar</button><button type="button" class="ghost" data-copy>${icon('share', { size: 15 })}Copy details</button></div></div>`;
 }
 
 /** One train: number, name, real timetable times, ride time and a fare for every class it offers. */
@@ -218,6 +221,39 @@ export function skeletons(n = 4) {
   );
 }
 
+/** The chosen departure as calendar text and as a pasteable summary. */
+function exportFor(o, l, ctx) {
+  const e = endpoints(o, l, ctx);
+  const b = breakdown(l);
+  const p = legPrice(o, l);
+  const text = tripText({
+    mode: o.mode.label,
+    from: e.from,
+    to: e.to,
+    day: formatDay(l.vehicleDeparts),
+    leaveAt: formatClock(l.leaveAt),
+    departs: formatClock(l.vehicleDeparts),
+    arrives: formatClock(vehicleArrives(l)),
+    ride: formatDuration(b.ride),
+    door: formatDuration(b.total),
+    reachAt: formatClock(l.arrives),
+    price: moneyRange(p),
+    basis: p.basis.text,
+    url: `${location.origin}/plan/?${encodeTrip({ ...ctx.trip, anchor: 'depart', priority: 'balanced', budget: 0 })}`,
+  });
+  const ics = buildIcs({ title: `${o.mode.label}: ${e.from} → ${e.to}`, start: l.leaveAt, end: l.arrives, location: e.from, description: text });
+  return { text, ics, file: `tripwise-${o.mode.id}-${formatDay(l.vehicleDeparts).replace(/\W+/g, '-')}.ics` };
+}
+
+function download(name, content) {
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 let lastSig = '';
 let lastTrip = null;
 const ui = createCardState();
@@ -278,6 +314,18 @@ export function renderResults(container, options, ctx, selectedId, onSelect, onR
     if (!card || e.target.closest('.book, .src-details')) return;
     const id = card.dataset.id;
     const option = options.find((o) => o.mode.id === id);
+    const act = e.target.closest('[data-ics], [data-copy]');
+    if (act) {
+      const key = act.closest('[data-key]').dataset.key;
+      const leg = option.legs.find((l) => legId(l) === key);
+      const out = exportFor(option, leg, ctx);
+      const say = (message) => container.dispatchEvent(new CustomEvent('tw-toast', { bubbles: true, detail: message }));
+      if (act.hasAttribute('data-ics')) {
+        download(out.file, out.ics);
+        return say('Calendar file downloaded');
+      }
+      return navigator.clipboard.writeText(out.text).then(() => say('Trip details copied'), () => say('Copy blocked by the browser'));
+    }
     const row = e.target.closest('[data-leg]');
     if (row) {
       const key = row.dataset.key;
