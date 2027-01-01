@@ -23,6 +23,8 @@ import { renderAvailability } from '../ui/availability.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
 import { renderFavourites } from '../ui/favourites.js';
+import { isFavourite, toggleFavourite } from '../lib/favourites.js';
+import { returnTrip } from '../lib/return-trip.js';
 import { initMotion } from '../ui/motion.js';
 import { placeOf } from '../data/routes.js';
 
@@ -262,7 +264,16 @@ async function runSearch(input) {
       selectedId: first ? null : state.selectedId,
       picks: first ? {} : state.picks,
     });
-    renderSummary($('#summary'), { trip, straightKm, car, ranked: state.ranked, onShare: shareLink, onDay: changeDay });
+    const summaryArgs = () => ({
+      trip, straightKm, car, ranked: state.ranked, onShare: shareLink, onDay: changeDay, saved: isFavourite(state.trip),
+      onReturn: () => applyAndSearch(returnTrip(state.trip)),
+      onFavourite: () => {
+        toast(toggleFavourite(state.trip) ? 'Route saved. Find it on the planner home.' : 'Removed from saved routes.');
+        renderFavourites($('#favourites'), applyAndSearch);
+        renderSummary($('#summary'), summaryArgs());
+      },
+    });
+    renderSummary($('#summary'), summaryArgs());
     refresh({ rebuild: true });
     renderAvailability($('#availability'), { ranked: state.ranked, skipped });
     renderSourcesPanel($('#sources-used'), state.ranked);

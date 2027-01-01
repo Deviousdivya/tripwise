@@ -8,7 +8,7 @@ import { dayName, dayOffset } from '../utils/dates.js';
 const city = (p) => esc(p.label.split(',')[0]);
 
 /** Trip header: route, distance, date and quick picks. */
-export function renderSummary(el, { trip, straightKm, car, ranked, onShare, onDay }) {
+export function renderSummary(el, { trip, straightKm, car, ranked, onShare, onDay, onReturn, onFavourite, saved = false }) {
   const cheapest = ranked.find((o) => o.tags.includes('Cheapest'));
   const fastest = ranked.find((o) => o.tags.includes('Fastest'));
   const best = ranked[0];
@@ -43,9 +43,13 @@ export function renderSummary(el, { trip, straightKm, car, ranked, onShare, onDa
         <span aria-live="polite">${esc(dayName(trip.when))}</span>
         <button type="button" data-day="1" aria-label="Next day">${icon('chevron', { size: 16, cls: 'next' })}</button>
       </div>
+      <button type="button" class="ghost fav-star ${saved ? 'on' : ''}" id="fav" aria-pressed="${saved}" aria-label="${saved ? 'Remove from saved routes' : 'Save this route'}">${icon('star', { size: 16 })}${saved ? 'Saved' : 'Save'}</button>
+      <button type="button" class="ghost" id="return">Return trip</button>
       <button type="button" class="ghost" id="copy">${icon('share', { size: 16 })}Copy link</button>
     </div>`;
   el.querySelector('#copy').onclick = onShare;
+  el.querySelector('#return').onclick = () => onReturn?.();
+  el.querySelector('#fav').onclick = () => onFavourite?.();
   el.querySelector('.day-nav').onclick = (e) => {
     const b = e.target.closest('[data-day]');
     if (b && !b.disabled) onDay?.(Number(b.dataset.day));
