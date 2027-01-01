@@ -1,7 +1,8 @@
 /** Shared site chrome, used by the Vite HTML transform and by the static route-page generator. */
-export const SITE_URL = process.env.SITE_URL || 'https://tripwise-sigma-ruby.vercel.app';
+import { BRAND } from './brand.js';
+export const SITE_URL = process.env.SITE_URL || BRAND.url;
 
-const SPROUT = `<svg class="logo-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-4 2.5-6.5 7-6.5 0 4.2-2.6 6.5-7 6.5Z"/><path d="M12 15.5C12 12 9.8 10 5 10c0 3.6 2.4 5.5 7 5.5Z"/></svg>`;
+const SPROUT = `<svg class="logo-mark" width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M16 46c0-10 12-8 16-16s-6-12 2-18" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/><circle cx="16" cy="46" r="6" fill="currentColor"/><circle cx="46" cy="16" r="6" fill="#fbbf24"/></svg>`;
 
 const NAV = [
   ['home', '/', 'Home'],
@@ -12,7 +13,7 @@ const NAV = [
 
 export function header(active = '') {
   return `<header class="site-header">
-  <a class="logo" href="/" aria-label="TripWise home">${SPROUT}<span>TripWise</span></a>
+  <a class="logo" href="/" aria-label="Marganaut home">${SPROUT}<span>Marganaut</span></a>
   <nav class="pill-nav" aria-label="Primary">${NAV.map(
     ([id, href, label]) => `<a href="${href}"${id === active ? ' class="active" aria-current="page"' : ''}>${label}</a>`,
   ).join('')}</nav>
@@ -24,13 +25,13 @@ export function footer() {
   return `<footer class="site-footer">
   <div class="foot-in">
     <div>
-      <a class="logo" href="/">${SPROUT}<span>TripWise</span></a>
+      <a class="logo" href="/">${SPROUT}<span>Marganaut</span></a>
       <p>Every real way to get from A to B — cab, bus, metro, RRTS, train and flight — compared in one place.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
       <a href="/plan/">Plan a trip</a><a href="/routes/">Popular routes</a><a href="/sources/">Data sources</a><a href="/privacy/">Privacy</a>
     </nav>
-    <p class="fine">Timetables come from open datasets; fares marked <em>Estimated</em> are not live prices. Always confirm with the operator before booking. Maps © OpenFreeMap, OpenMapTiles, Esri, OpenStreetMap contributors. Places © GeoNames. © 2026 TripWise.</p>
+    <p class="fine">Timetables come from open datasets; fares marked <em>Estimated</em> are not live prices. Always confirm with the operator before booking. Maps © OpenFreeMap, OpenMapTiles, Esri, OpenStreetMap contributors. Places © GeoNames. © 2026 Marganaut.</p>
   </div>
 </footer>`;
 }
