@@ -5,7 +5,7 @@ import { POPULAR_ROUTES, routeSlug } from '../src/data/routes.js';
 describe('sitemap and route pages', () => {
   const xml = renderSitemap(POPULAR_ROUTES);
   it('lists the main pages, privacy and every route page once', () => {
-    for (const p of ['/', '/plan/', '/routes/', '/sources/', '/privacy/']) expect(xml).toContain(`<loc>https://tripwise-sigma-ruby.vercel.app${p}</loc>`);
+    for (const p of ['/', '/plan/', '/routes/', '/sources/', '/privacy/']) expect(xml).toContain(`<loc>https://marganaut.vercel.app${p}</loc>`);
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(new Set(locs).size).toBe(locs.length);
     expect(locs).toHaveLength(5 + POPULAR_ROUTES.length);
