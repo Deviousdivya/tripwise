@@ -22,6 +22,7 @@ import { renderSummary } from '../ui/summary.js';
 import { renderAvailability } from '../ui/availability.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
+import { renderFavourites } from '../ui/favourites.js';
 import { initMotion } from '../ui/motion.js';
 import { placeOf } from '../data/routes.js';
 
@@ -369,6 +370,7 @@ $('#mb-map').addEventListener('click', () => $('.map-col').scrollIntoView({ beha
 window.addEventListener('resize', resizeMap);
 
 renderRecent($('#recent'), applyAndSearch);
+renderFavourites($('#favourites'), applyAndSearch);
 const EXAMPLES = [['meerut', 'muradnagar'], ['delhi', 'jaipur'], ['delhi', 'dehradun'], ['mumbai', 'pune'], ['delhi', 'mumbai']];
 $('#examples').innerHTML = EXAMPLES.map(([a, b], i) => `<li><button type="button" class="chip" data-ex="${i}">${placeOf(a).label.split(',')[0]} → ${placeOf(b).label.split(',')[0]}</button></li>`).join('');
 $('#examples').addEventListener('click', (e) => {
