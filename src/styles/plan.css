@@ -279,3 +279,11 @@ body.map-full .mobile-bar { display: none !important; }
 .shortcuts dt { text-align: right; }
 .shortcuts dd { margin: 0; color: var(--ink-soft); }
 kbd { font: 600 0.78rem var(--font-body); background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; }
+
+/* Saved routes */
+.fav-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 8px 0 0; }
+.fav-list li { display: inline-flex; border: 1px solid var(--line, #e5e7eb); border-radius: 999px; background: #fff; overflow: hidden; }
+.fav-list button { font: inherit; border: 0; background: transparent; cursor: pointer; padding: 8px 12px; color: inherit; }
+.fav-list .fav-go:hover, .fav-list .fav-x:hover { background: #eef2ff; }
+.fav-list .fav-x { padding: 8px 10px; color: #6b7280; border-left: 1px solid var(--line, #e5e7eb); min-width: 36px; }
+.fav-star.on svg { fill: #f59e0b; color: #f59e0b; }
