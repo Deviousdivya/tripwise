@@ -1,0 +1,25 @@
+import { describe, it, expect } from 'vitest';
+import { LEGACY_KEY, migrateLegacy } from '../src/lib/storage.js';
+
+const fakeStore = (init = {}) => {
+  const m = new Map(Object.entries(init));
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k), m };
+};
+
+describe('recent trips migration', () => {
+  it('moves trips saved under the old name to the new key', () => {
+    const s = fakeStore({ [LEGACY_KEY]: '[{"id":"a"}]' });
+    expect(migrateLegacy(s)).toBe(true);
+    expect(s.getItem('marganaut.recent.v1')).toBe('[{"id":"a"}]');
+    expect(s.getItem(LEGACY_KEY)).toBe(null);
+  });
+  it('never overwrites trips already saved under the new key', () => {
+    const s = fakeStore({ [LEGACY_KEY]: '[{"id":"old"}]', 'marganaut.recent.v1': '[{"id":"new"}]' });
+    migrateLegacy(s);
+    expect(s.getItem('marganaut.recent.v1')).toBe('[{"id":"new"}]');
+    expect(s.getItem(LEGACY_KEY)).toBe(null);
+  });
+  it('does nothing when there is nothing to move', () => {
+    expect(migrateLegacy(fakeStore())).toBe(false);
+  });
+});
