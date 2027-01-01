@@ -1,7 +1,6 @@
 /**
- * The trip back: places swapped, same traveller count. The return leaves the day
- * after the outward date at the same clock time when `when` is given, so a round
- * trip never lands in the past.
+ * The trip back: places swapped, same traveller count and time. A date that has
+ * already passed is replaced by the form default when the search runs.
  */
 export function returnTrip(trip) {
   return { from: trip.to, to: trip.from, pax: trip.pax ?? 1, when: trip.when ?? '' };

@@ -84,3 +84,11 @@ MIT. Data: DataMeet (open data), OpenFlights (ODbL), GeoNames (CC BY 4.0), © Op
 - Results are for the **day you searched**. The summary has previous and next day buttons, the date field has Today, Tomorrow and Now shortcuts (dates up to 120 days ahead), and a mode with nothing left today offers **See tomorrow** (from 5 am).
 - Open any departure to **Add to calendar** (a standards-compliant `.ics` file, `src/lib/ics.js`) or **Copy details** (a plain-text summary with a link back to the plan, `src/lib/trip-text.js`).
 - Press **?** on the planner for the keyboard shortcuts.
+
+## Saved routes, return trips and offline use
+
+- **Save** a route from the trip summary. Saved routes (places and traveller count, never a date) sit above recent trips on the planner and search with one tap. They live only in this browser (`src/lib/favourites.js`).
+- **Return trip** swaps the places and searches the way back.
+- Train and road-route lookups retry once on a network error or a 5xx answer before falling back (`src/utils/retry.js`).
+- A service worker (`public/sw.js`) keeps the app shell and visited pages working offline, and a banner says when the connection drops. Live data (`/api`, maps, routing) is never cached by it.
+- The product had another name before Marganaut. Trips saved under the old storage key are moved across automatically.
