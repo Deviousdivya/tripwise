@@ -1,8 +1,8 @@
-# TripWise
+# Marganaut
 
-![CI](https://github.com/Deviousdivya/tripwise/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Deviousdivya/marganaut/actions/workflows/ci.yml/badge.svg)
 
-**Live:** https://tripwise-sigma-ruby.vercel.app
+**Live:** https://marganaut.vercel.app
 
 Plan a journey between any two places in India and compare the **real, trusted ways to travel — cab, bus, metro, RRTS, train and flight** — by time, fare and CO₂, with the source of every number shown.
 

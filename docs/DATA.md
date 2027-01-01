@@ -1,6 +1,6 @@
 # Data and how it stays correct
 
-Every number in TripWise carries a source chip. This page lists where each figure comes from, how it is refreshed and what is still an estimate.
+Every number in Marganaut carries a source chip. This page lists where each figure comes from, how it is refreshed and what is still an estimate.
 
 | Figure | Source | Refresh |
 | --- | --- | --- |
