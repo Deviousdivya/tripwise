@@ -186,3 +186,6 @@ body { animation: page-in 0.45s ease-out both; }
 .qd button:hover { background: var(--brand-50); }
 .qd button.on { background: var(--brand-50); }
 @media (max-width: 520px) { .qd button { padding: 1px 6px; } }
+
+.offline-bar { position: sticky; top: 0; z-index: 90; background: #111827; color: #fff; font-size: 0.875rem; text-align: center; padding: 8px 14px; }
+.offline-bar[hidden] { display: none; }

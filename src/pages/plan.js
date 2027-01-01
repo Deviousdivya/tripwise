@@ -22,6 +22,7 @@ import { renderSummary } from '../ui/summary.js';
 import { renderAvailability } from '../ui/availability.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
+import { initOffline } from '../ui/offline.js';
 import { renderFavourites } from '../ui/favourites.js';
 import { isFavourite, toggleFavourite } from '../lib/favourites.js';
 import { returnTrip } from '../lib/return-trip.js';
@@ -380,6 +381,7 @@ $('#summary').addEventListener('click', (e) => {
 $('#mb-map').addEventListener('click', () => $('.map-col').scrollIntoView({ behavior: 'smooth', block: 'center' }));
 window.addEventListener('resize', resizeMap);
 
+initOffline();
 renderRecent($('#recent'), applyAndSearch);
 renderFavourites($('#favourites'), applyAndSearch);
 const EXAMPLES = [['meerut', 'muradnagar'], ['delhi', 'jaipur'], ['delhi', 'dehradun'], ['mumbai', 'pune'], ['delhi', 'mumbai']];
