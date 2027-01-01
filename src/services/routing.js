@@ -1,3 +1,5 @@
+import { fetchRetry } from '../utils/retry.js';
+
 const BASE = 'https://routing.openstreetmap.de';
 const PROFILES = { car: 'routed-car', bike: 'routed-bike', foot: 'routed-foot' };
 
@@ -11,9 +13,9 @@ export async function fetchRoutes(profile, from, to, { alternatives = false, tim
     `${BASE}/${PROFILES[profile]}/route/v1/driving/${coords}` +
     `?overview=full&geometries=geojson&alternatives=${alternatives}`;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs * 2 + 300); // room for one retry
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
+    const res = await fetchRetry(url, { signal: ctrl.signal, timeoutMs, retries: 1, backoffMs: 250 });
     if (!res.ok) return null;
     const data = await res.json();
     if (data.code !== 'Ok' || !data.routes?.length) return null;
