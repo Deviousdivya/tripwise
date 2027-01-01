@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "TripWise",
-  "short_name": "TripWise",
+  "name": "Marganaut",
+  "short_name": "Marganaut",
   "description": "Compare every real way to travel in India: cab, bus, metro, RRTS, train and flight.",
   "start_url": "/plan/",
   "scope": "/",
