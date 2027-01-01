@@ -10,7 +10,7 @@ export function tripText({ mode, from, to, day, leaveAt, departs, arrives, ride,
     `Door to door ${door}, reach ${reachAt}`,
     `Fare ${price}${basis ? ` (${basis})` : ''} per person`,
     url ? `Plan: ${url}` : '',
-    'Planned with TripWise',
+    'Planned with Marganaut',
   ]
     .filter(Boolean)
     .join('\n');

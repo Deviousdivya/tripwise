@@ -242,7 +242,7 @@ function exportFor(o, l, ctx) {
     url: `${location.origin}/plan/?${encodeTrip({ ...ctx.trip, anchor: 'depart', priority: 'balanced', budget: 0 })}`,
   });
   const ics = buildIcs({ title: `${o.mode.label}: ${e.from} → ${e.to}`, start: l.leaveAt, end: l.arrives, location: e.from, description: text });
-  return { text, ics, file: `tripwise-${o.mode.id}-${formatDay(l.vehicleDeparts).replace(/\W+/g, '-')}.ics` };
+  return { text, ics, file: `marganaut-${o.mode.id}-${formatDay(l.vehicleDeparts).replace(/\W+/g, '-')}.ics` };
 }
 
 function download(name, content) {

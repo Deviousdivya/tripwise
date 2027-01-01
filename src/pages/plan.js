@@ -191,7 +191,7 @@ async function shareLink() {
   const url = `${location.origin}${location.pathname}?${encodeTrip(state.trip)}`;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try {
-      await navigator.share({ title: 'TripWise', text: `${state.trip.from.label.split(',')[0]} to ${state.trip.to.label.split(',')[0]}`, url });
+      await navigator.share({ title: 'Marganaut', text: `${state.trip.from.label.split(',')[0]} to ${state.trip.to.label.split(',')[0]}`, url });
       return;
     } catch {
       /* cancelled: fall through to copying */
@@ -297,7 +297,7 @@ async function runSearch(input) {
   if (stale()) return;
 
   saveRecent(trip);
-  document.title = `${trip.from.label.split(',')[0]} to ${trip.to.label.split(',')[0]} · TripWise`;
+  document.title = `${trip.from.label.split(',')[0]} to ${trip.to.label.split(',')[0]} · Marganaut`;
   history.replaceState(null, '', `?${encodeTrip(trip)}`);
   setStatus(data.trainsFailed ? 'The train timetable is unreachable right now, so trains are not shown.' : '');
   if (data.trainsFailed) {
