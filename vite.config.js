@@ -4,13 +4,13 @@ import { applyLayout } from './src/layout.mjs';
 
 /** Inline the shared header and footer into every HTML page. */
 const layoutPlugin = () => ({
-  name: 'tripwise-layout',
+  name: 'marganaut-layout',
   transformIndexHtml: { order: 'pre', handler: applyLayout },
 });
 
 /** In `vite dev`, serve /api/* with the same handlers Vercel runs in production. */
 const devApiPlugin = () => ({
-  name: 'tripwise-dev-api',
+  name: 'marganaut-dev-api',
   configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
       const url = new URL(req.url, 'http://localhost');
