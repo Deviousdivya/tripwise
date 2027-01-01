@@ -30,7 +30,7 @@ async function fetchRaw() {
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'User-Agent': 'tripwise-build/1.0', 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'User-Agent': 'marganaut-build/1.0', 'Content-Type': 'application/x-www-form-urlencoded' },
         body: 'data=' + encodeURIComponent(QUERY),
       });
       if (res.ok) return await res.json();

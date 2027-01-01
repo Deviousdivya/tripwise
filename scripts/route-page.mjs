@@ -59,7 +59,7 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
   const best = s.options.find((o) => o.tags.includes('Best pick')) ?? s.options[0];
   const LABEL = { rrts: 'RRTS', metro: 'Metro', train: 'Train', bus: 'Bus', flight: 'Flight', cab: 'Cab' };
   const present = ['rrts', 'metro', 'train', 'bus', 'flight', 'cab'].filter((id) => s.options.some((o) => o.id === id)).map((id) => LABEL[id]);
-  const title = `${A.name} to ${B.name}: ${present.slice(0, -1).join(', ')} & ${present.at(-1)} – Time and Fare | TripWise`;
+  const title = `${A.name} to ${B.name}: ${present.slice(0, -1).join(', ')} & ${present.at(-1)} – Time and Fare | Marganaut`;
   const description = `Compare ways to travel from ${A.name} to ${B.name} (about ${Math.round(s.roadKm)} km by road). Cheapest: ${cheapest.label} from ${formatMoney(cheapest.low)}; fastest: ${fastest.label} in about ${formatDuration(fastest.minutes)}.`;
 
   const faqs = [
@@ -83,7 +83,7 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'TripWise', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 1, name: 'Marganaut', item: `${SITE_URL}/` },
           { '@type': 'ListItem', position: 2, name: 'Popular routes', item: `${SITE_URL}/#routes` },
           { '@type': 'ListItem', position: 3, name: `${A.name} to ${B.name}`, item: url },
         ],
@@ -121,7 +121,7 @@ export function renderRoutePage(aKey, bKey, { css, js = '' } = {}) {
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:url" content="${url}" />
-<meta property="og:site_name" content="TripWise" />
+<meta property="og:site_name" content="Marganaut" />
 <meta property="og:image" content="${SITE_URL}/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
@@ -138,7 +138,7 @@ ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
 <div class="backdrop">
 ${header('routes')}
 <section class="page-hero"><div class="container narrow">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">TripWise</a> › <a href="/routes/">Popular routes</a> › ${esc(A.name)} to ${esc(B.name)}</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Marganaut</a> › <a href="/routes/">Popular routes</a> › ${esc(A.name)} to ${esc(B.name)}</nav>
 <h1>${esc(A.name)} to ${esc(B.name)}: the best ways to travel</h1>
 <p class="lead">About ${Math.round(s.roadKm)} km by road. ${esc(best.label)} is our best all-round pick, ${esc(cheapest.label)} is usually the cheapest and ${esc(fastest.label)} is usually the fastest.</p>
 <p style="margin-top:22px"><a class="btn btn-primary" href="${esc(appLink(placeOf(aKey), placeOf(bKey)))}">Plan this trip for your date</a></p>

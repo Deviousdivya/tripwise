@@ -75,7 +75,7 @@ export function validate(fares) {
 }
 
 async function main() {
-  const res = await fetch(URL_SRC, { headers: { 'User-Agent': 'Mozilla/5.0 tripwise-build/1.0' } });
+  const res = await fetch(URL_SRC, { headers: { 'User-Agent': 'Mozilla/5.0 marganaut-build/1.0' } });
   if (!res.ok) throw new Error(`Fare source returned ${res.status}`);
   const { fares, dropped } = resolve(parseFares(await res.text()));
   const stations = validate(fares);
