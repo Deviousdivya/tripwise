@@ -60,7 +60,18 @@
           "value": "tripwise-sigma-ruby.vercel.app"
         }
       ],
-      "destination": "https://marganaut.vercel.app/$1",
+      "destination": "https://yaanly.vercel.app/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "marganaut.vercel.app"
+        }
+      ],
+      "destination": "https://yaanly.vercel.app/$1",
       "permanent": true
     }
   ]
