@@ -38,11 +38,11 @@ export function buildIcs({ title, start, end, location = '', description = '', u
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Marganaut//Trip planner//EN',
+    'PRODID:-//Yaanly//Trip planner//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${uid ?? `${icsStamp(start)}-${Math.abs(hash(title))}@marganaut`}`,
+    `UID:${uid ?? `${icsStamp(start)}-${Math.abs(hash(title))}@yaanly`}`,
     `DTSTAMP:${icsStamp(now)}`,
     `DTSTART:${icsStamp(start)}`,
     `DTEND:${icsStamp(end)}`,
