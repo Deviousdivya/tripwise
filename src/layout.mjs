@@ -13,7 +13,7 @@ const NAV = [
 
 export function header(active = '') {
   return `<header class="site-header">
-  <a class="logo" href="/" aria-label="Marganaut home">${SPROUT}<span>Marganaut</span></a>
+  <a class="logo" href="/" aria-label="Yaanly home">${SPROUT}<span>Yaanly</span></a>
   <nav class="pill-nav" aria-label="Primary">${NAV.map(
     ([id, href, label]) => `<a href="${href}"${id === active ? ' class="active" aria-current="page"' : ''}>${label}</a>`,
   ).join('')}</nav>
@@ -25,13 +25,13 @@ export function footer() {
   return `<footer class="site-footer">
   <div class="foot-in">
     <div>
-      <a class="logo" href="/">${SPROUT}<span>Marganaut</span></a>
+      <a class="logo" href="/">${SPROUT}<span>Yaanly</span></a>
       <p>Every real way to get from A to B — cab, bus, metro, RRTS, train and flight — compared in one place.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
       <a href="/plan/">Plan a trip</a><a href="/routes/">Popular routes</a><a href="/sources/">Data sources</a><a href="/privacy/">Privacy</a>
     </nav>
-    <p class="fine">Timetables come from open datasets; fares marked <em>Estimated</em> are not live prices. Always confirm with the operator before booking. Maps © OpenFreeMap, OpenMapTiles, Esri, OpenStreetMap contributors. Places © GeoNames. © 2026 Marganaut.</p>
+    <p class="fine">Timetables come from open datasets; fares marked <em>Estimated</em> are not live prices. Always confirm with the operator before booking. Maps © OpenFreeMap, OpenMapTiles, Esri, OpenStreetMap contributors. Places © GeoNames. © 2026 Yaanly.</p>
   </div>
 </footer>`;
 }
