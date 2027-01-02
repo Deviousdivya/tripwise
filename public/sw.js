@@ -1,7 +1,7 @@
-/* Marganaut service worker: the app shell keeps working with no signal.
+/* Yaanly service worker: the app shell keeps working with no signal.
    Pages: network first, cached copy when offline. Hashed assets: cache first.
    Live data (/api, maps, routing, geocoding) is never cached here. */
-const CACHE = 'marganaut-shell-v1';
+const CACHE = 'yaanly-shell-v1';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/plan/', '/favicon.svg'])).then(() => self.skipWaiting()));
