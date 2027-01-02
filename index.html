@@ -3,28 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Marganaut – Compare Cab, Bus, Train and Flight Routes with Real Timetables</title>
+    <title>Yaanly – Compare Cab, Bus, Train and Flight Routes with Real Timetables</title>
     <meta
       name="description"
-      content="Plan any journey in India. Marganaut compares only the options that really serve your route — cab, bus, metro, RRTS, train and flight — using real timetables, airline routes, metro lines and live road routing, and shows where every number comes from."
+      content="Plan any journey in India. Yaanly compares only the options that really serve your route — cab, bus, metro, RRTS, train and flight — using real timetables, airline routes, metro lines and live road routing, and shows where every number comes from."
     />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="canonical" href="https://marganaut.vercel.app/" />
+    <link rel="canonical" href="https://yaanly.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Marganaut" />
-    <meta property="og:title" content="Marganaut – The smartest way to get there" />
+    <meta property="og:site_name" content="Yaanly" />
+    <meta property="og:title" content="Yaanly – The smartest way to get there" />
     <meta property="og:description" content="Real train timetables, airline routes and live road routing in one trip plan, with the source of every number." />
-    <meta property="og:url" content="https://marganaut.vercel.app/" />
-    <meta property="og:image" content="https://marganaut.vercel.app/og.png" />
+    <meta property="og:url" content="https://yaanly.vercel.app/" />
+    <meta property="og:image" content="https://yaanly.vercel.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Marganaut: every real way to get there, compared, with an RRTS fare and ride time card" />
+    <meta property="og:image:alt" content="Yaanly: every real way to get there, compared, with an RRTS fare and ride time card" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Marganaut – The smartest way to get there" />
+    <meta name="twitter:title" content="Yaanly – The smartest way to get there" />
     <meta name="twitter:description" content="Real train timetables, airline routes and live road routing in one trip plan, with the source of every number." />
-    <meta name="twitter:image" content="https://marganaut.vercel.app/og.png" />
+    <meta name="twitter:image" content="https://yaanly.vercel.app/og.png" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <script type="application/ld+json">
       {
@@ -32,20 +32,20 @@
         "@graph": [
           {
             "@type": "Organization",
-            "name": "Marganaut",
-            "url": "https://marganaut.vercel.app/",
-            "logo": "https://marganaut.vercel.app/icon-512.png"
+            "name": "Yaanly",
+            "url": "https://yaanly.vercel.app/",
+            "logo": "https://yaanly.vercel.app/icon-512.png"
           },
           {
             "@type": "WebSite",
-            "name": "Marganaut",
-            "url": "https://marganaut.vercel.app/",
+            "name": "Yaanly",
+            "url": "https://yaanly.vercel.app/",
             "inLanguage": "en-IN"
           },
           {
             "@type": "WebApplication",
-            "name": "Marganaut",
-            "url": "https://marganaut.vercel.app/",
+            "name": "Yaanly",
+            "url": "https://yaanly.vercel.app/",
             "applicationCategory": "TravelApplication",
             "operatingSystem": "Any",
             "description": "Compare the cab, bus, metro, RRTS, train and flight options that serve a route, using real timetables, airline routes, metro lines and live road routing.",
@@ -56,7 +56,7 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Where does Marganaut get its train and flight data?",
+                "name": "Where does Yaanly get its train and flight data?",
                 "acceptedAnswer": { "@type": "Answer", "text": "Trains come from the real Indian Railways timetable published as open data. Flight routes come from open airline route data, with live fares when a flight provider is connected. Road distance and drive time come from live OpenStreetMap routing. Every result shows its source." }
               },
               {
@@ -66,7 +66,7 @@
               },
               {
                 "@type": "Question",
-                "name": "Which ways of travelling does Marganaut compare?",
+                "name": "Which ways of travelling does Yaanly compare?",
                 "acceptedAnswer": { "@type": "Answer", "text": "Cab, bus, train and flight. Walking, cycling and two-wheeler options are deliberately left out so every result is a real, bookable way to travel." }
               },
               {
@@ -99,7 +99,7 @@
               <span class="line"><span>Every real way to get there,</span></span>
               <span class="line grad"><span>compared in one place.</span></span>
             </h1>
-            <p class="lead">Marganaut compares cab, bus, metro, RRTS, train and flight for any trip in India. See the ride time, the door-to-door time, and a clear label on every price: published, live or an estimated range.</p>
+            <p class="lead">Yaanly compares cab, bus, metro, RRTS, train and flight for any trip in India. See the ride time, the door-to-door time, and a clear label on every price: published, live or an estimated range.</p>
             <div class="plan-panel" id="plan"><!--@search-->
               <p class="locate-row"><button type="button" id="locate" class="link"><span data-icon="locate" data-size="15"></span> Use my current location</button></p>
               <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -160,9 +160,9 @@
 
         <section class="band" id="how" aria-labelledby="how-t">
           <div class="container">
-            <span class="eyebrow">What Marganaut does</span>
+            <span class="eyebrow">What Yaanly does</span>
             <h2 class="section-title" id="how-t">Three steps from “where to?” to “book this one”.</h2>
-            <p class="section-lead">Most trip sites show you a list. Marganaut shows you what the journey is actually like: how long you are on the vehicle, how long the whole trip takes, and how much you can trust each price.</p>
+            <p class="section-lead">Most trip sites show you a list. Yaanly shows you what the journey is actually like: how long you are on the vehicle, how long the whole trip takes, and how much you can trust each price.</p>
             <ol class="steps">
               <li class="step" data-reveal><span class="num">1</span><div class="s-ico" data-icon="pin" data-size="26"></div><h3>Say where and when</h3><p>Pick a start, a destination, a date, a time to leave and how many people are travelling. Search covers about <b data-stat="places">7,000</b> places across India.</p></li>
               <li class="step" data-reveal><span class="num">2</span><div class="s-ico" data-icon="route" data-size="26"></div><h3>We check what really runs</h3><p>Only options that serve your route appear: trains from the real timetable, metro and RRTS only where one line serves both ends, flights only on routes airlines fly.</p></li>
@@ -171,7 +171,7 @@
           </div>
         </section>
 
-        <section class="band alt stats-band" aria-label="What is inside Marganaut">
+        <section class="band alt stats-band" aria-label="What is inside Yaanly">
           <div class="container">
             <div class="stats">
               <div class="stat" data-reveal><b data-stat="trains" data-count-to>0</b><span>trains in the timetable</span></div>
