@@ -1,10 +1,14 @@
-const KEY = 'marganaut.favourites.v1';
+import { migrateKey } from './storage.js';
+
+const KEY = 'yaanly.favourites.v1';
+const LEGACY = ['marganaut.favourites.v1'];
 const MAX = 12;
 
 const idOf = (trip) => `${trip.from.label}|${trip.to.label}`;
 const slim = (p) => ({ label: p.label, lat: p.lat, lon: p.lon });
 
 function read(store) {
+  LEGACY.forEach((k) => migrateKey(store, k, KEY));
   try {
     const v = JSON.parse(store.getItem(KEY));
     return Array.isArray(v) ? v.filter((t) => t?.from?.label && t?.to?.label) : [];

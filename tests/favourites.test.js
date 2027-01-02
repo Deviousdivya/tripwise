@@ -13,6 +13,12 @@ const trip = (a, b, pax = 2) => ({
 });
 
 describe('favourites', () => {
+  it('carries saved routes over from the previous name', () => {
+    const s = mem();
+    s.setItem('marganaut.favourites.v1', JSON.stringify([{ id: 'A|B', from: { label: 'A' }, to: { label: 'B' }, pax: 1 }]));
+    expect(getFavourites(s)).toHaveLength(1);
+    expect(s.getItem('marganaut.favourites.v1')).toBe(null);
+  });
   it('saves a route without the date or extra fields', () => {
     const s = mem();
     addFavourite(trip('Meerut', 'Muradnagar'), s);
@@ -42,7 +48,7 @@ describe('favourites', () => {
     const s = mem();
     for (let i = 0; i < 20; i++) addFavourite(trip(`P${i}`, 'Z'), s);
     expect(getFavourites(s)).toHaveLength(12);
-    s.setItem('marganaut.favourites.v1', '{oops');
+    s.setItem('yaanly.favourites.v1', '{oops');
     expect(getFavourites(s)).toEqual([]);
   });
 });
