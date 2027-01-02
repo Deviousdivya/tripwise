@@ -22,6 +22,7 @@ import { renderSummary } from '../ui/summary.js';
 import { renderAvailability } from '../ui/availability.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
+import { loadPrefs, savePrefs } from '../lib/prefs.js';
 import { installErrorHandlers } from '../utils/errors.js';
 import { initOffline } from '../ui/offline.js';
 import { renderFavourites } from '../ui/favourites.js';
@@ -55,6 +56,12 @@ const state = {
 };
 
 let searchToken = 0;
+const SORT_IDS = Object.keys(SORTS);
+const prefs = loadPrefs(localStorage, SORT_IDS);
+if (prefs.pax) {
+  $('#pax').value = prefs.pax;
+  $('#pax-out').textContent = prefs.pax;
+}
 const form = initSearchForm({ onSubmit: (t) => runSearch(t), setStatus });
 
 function showResultsView() {
@@ -215,6 +222,7 @@ async function shareLink() {
 }
 
 async function runSearch(input) {
+  if (input?.pax) savePrefs({ pax: input.pax }, localStorage, SORT_IDS);
   const trip = { ...input, anchor: 'depart', priority: 'balanced', budget: 0 };
   const when = new Date(trip.when);
   if (Number.isNaN(when.getTime())) return setStatus('Please choose a valid date and time.', true);
@@ -257,7 +265,7 @@ async function runSearch(input) {
       $('#availability').hidden = true;
       return setStatus(over ? '' : 'No transport option found for that trip. Try a different time or place.', !over);
     }
-    const keepFilters = first ? { ...DEFAULT_FILTERS, sort: 'recommended', modes: [], windows: [], classes: [], kinds: [] } : state.filters;
+    const keepFilters = first ? { ...DEFAULT_FILTERS, sort: prefs.sort ?? 'recommended', modes: [], windows: [], classes: [], kinds: [] } : state.filters;
     Object.assign(state, {
       trip,
       routes: data.routes,
@@ -337,6 +345,8 @@ function applyAndSearch(t) {
 
 sortEl.addEventListener('change', () => {
   state.filters.sort = sortEl.value;
+  prefs.sort = sortEl.value;
+  savePrefs({ sort: sortEl.value }, localStorage, SORT_IDS);
   refresh();
 });
 let lastFocus = null;
