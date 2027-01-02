@@ -18,17 +18,17 @@ function walk(dir, out = []) {
 
 describe('brand', () => {
   it('exposes the product identity', () => {
-    expect(BRAND.name).toBe('Marganaut');
-    expect(BRAND.url).toBe('https://marganaut.vercel.app');
+    expect(BRAND.name).toBe('Yaanly');
+    expect(BRAND.url).toBe('https://yaanly.vercel.app');
     expect(Object.isFrozen(BRAND)).toBe(true);
   });
 
-  it('leaves no old name behind except the legacy storage key', () => {
+  it('leaves no earlier name behind except migration keys and old-host redirects', () => {
     const hits = [];
     for (const f of walk('.')) {
       const text = readFileSync(f, 'utf8');
       text.split(/\r?\n/).forEach((line, i) => {
-        if (/tripwise/i.test(line) && !/LEGACY_KEY|tripwise\.recent\.v1|tripwise-sigma-ruby/.test(line)) hits.push(`${f}:${i + 1}`);
+        if (/tripwise|marganaut/i.test(line) && !/LEGACY|tripwise\.recent\.v1|marganaut\.(recent|favourites)\.v1|tripwise-sigma-ruby|"value": "marganaut\.vercel\.app"|another name|previous name/.test(line)) hits.push(`${f}:${i + 1}`);
       });
     }
     expect(hits).toEqual([]);

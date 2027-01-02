@@ -12,7 +12,7 @@ describe('tripText', () => {
       'Door to door 52m, reach 08:50 pm',
       'Fare ₹90 (Published fare) per person',
       'Plan: https://x.test/plan/?f=1',
-      'Planned with Marganaut',
+      'Planned with Yaanly',
     ]);
   });
   it('drops the basis and link when absent', () => {

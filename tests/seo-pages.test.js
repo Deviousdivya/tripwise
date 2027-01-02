@@ -15,11 +15,11 @@ describe.each(PAGES)('%s head', (file) => {
     expect(desc.length).toBeLessThanOrEqual(260);
   });
   it('has a canonical URL on the site', () => {
-    expect(html).toMatch(/<link rel="canonical" href="https:\/\/marganaut\.vercel\.app\/[^"]*"/);
+    expect(html).toMatch(/<link rel="canonical" href="https:\/\/yaanly\.vercel\.app\/[^"]*"/);
   });
   it('has a large share card with an absolute image', () => {
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
-    expect(html).toContain('property="og:image" content="https://marganaut.vercel.app/og.png"');
+    expect(html).toContain('property="og:image" content="https://yaanly.vercel.app/og.png"');
   });
   it('links the manifest and a touch icon', () => {
     expect(html).toContain('rel="manifest"');

@@ -18,7 +18,7 @@ describe('ics', () => {
     expect(folded.replace(/\r\n /g, '')).toBe(`SUMMARY:${'₹'.repeat(60)}`);
   });
   it('builds a valid single-event calendar with CRLF endings', () => {
-    const text = buildIcs({ title: 'RRTS Meerut → Muradnagar', start, end, location: 'Begumpul, Meerut', description: 'Door to door 52m', now, uid: 'x@marganaut' });
+    const text = buildIcs({ title: 'RRTS Meerut → Muradnagar', start, end, location: 'Begumpul, Meerut', description: 'Door to door 52m', now, uid: 'x@yaanly' });
     expect(text.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
     expect(text.endsWith('END:VCALENDAR\r\n')).toBe(true);
     expect(text).toContain('DTSTART:20261231T143000Z');
