@@ -24,6 +24,7 @@ import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
 import { loadPrefs, savePrefs } from '../lib/prefs.js';
 import { whatsappUrl } from '../lib/whatsapp.js';
+import { initInstall } from '../ui/install.js';
 import { installErrorHandlers } from '../utils/errors.js';
 import { initOffline } from '../ui/offline.js';
 import { renderFavourites } from '../ui/favourites.js';
@@ -395,6 +396,7 @@ $('#mb-map').addEventListener('click', () => $('.map-col').scrollIntoView({ beha
 window.addEventListener('resize', resizeMap);
 
 initOffline();
+initInstall(document.getElementById('install'));
 installErrorHandlers(toast);
 renderRecent($('#recent'), applyAndSearch);
 renderFavourites($('#favourites'), applyAndSearch);

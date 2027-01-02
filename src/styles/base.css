@@ -189,3 +189,6 @@ body { animation: page-in 0.45s ease-out both; }
 
 .offline-bar { position: sticky; top: 0; z-index: 90; background: #111827; color: #fff; font-size: 0.875rem; text-align: center; padding: 8px 14px; }
 .offline-bar[hidden] { display: none; }
+
+.install-btn { font: inherit; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.install-btn[hidden] { display: none; }
