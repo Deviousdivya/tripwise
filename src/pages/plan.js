@@ -23,6 +23,7 @@ import { renderAvailability } from '../ui/availability.js';
 import { renderSourcesPanel } from '../ui/sources-panel.js';
 import { renderRecent } from '../ui/recent.js';
 import { loadPrefs, savePrefs } from '../lib/prefs.js';
+import { whatsappUrl } from '../lib/whatsapp.js';
 import { installErrorHandlers } from '../utils/errors.js';
 import { initOffline } from '../ui/offline.js';
 import { renderFavourites } from '../ui/favourites.js';
@@ -275,7 +276,8 @@ async function runSearch(input) {
       picks: first ? {} : state.picks,
     });
     const summaryArgs = () => ({
-      trip, straightKm, car, ranked: state.ranked, onShare: shareLink, onDay: changeDay, saved: isFavourite(state.trip),
+      trip, straightKm, car, ranked: state.ranked, onShare: shareLink,
+      whatsapp: whatsappUrl({ from: state.trip.from.label.split(',')[0], to: state.trip.to.label.split(',')[0], url: `${location.origin}${location.pathname}?${encodeTrip(state.trip)}` }), onDay: changeDay, saved: isFavourite(state.trip),
       onReturn: () => applyAndSearch(returnTrip(state.trip)),
       onFavourite: () => {
         toast(toggleFavourite(state.trip) ? 'Route saved. Find it on the planner home.' : 'Removed from saved routes.');

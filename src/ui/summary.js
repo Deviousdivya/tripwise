@@ -8,7 +8,7 @@ import { dayName, dayOffset } from '../utils/dates.js';
 const city = (p) => esc(p.label.split(',')[0]);
 
 /** Trip header: route, distance, date and quick picks. */
-export function renderSummary(el, { trip, straightKm, car, ranked, onShare, onDay, onReturn, onFavourite, saved = false }) {
+export function renderSummary(el, { trip, straightKm, car, ranked, onShare, onDay, onReturn, onFavourite, saved = false, whatsapp = '' }) {
   const cheapest = ranked.find((o) => o.tags.includes('Cheapest'));
   const fastest = ranked.find((o) => o.tags.includes('Fastest'));
   const best = ranked[0];
@@ -45,6 +45,7 @@ export function renderSummary(el, { trip, straightKm, car, ranked, onShare, onDa
       </div>
       <button type="button" class="ghost fav-star ${saved ? 'on' : ''}" id="fav" aria-pressed="${saved}" aria-label="${saved ? 'Remove from saved routes' : 'Save this route'}">${icon('star', { size: 16 })}${saved ? 'Saved' : 'Save'}</button>
       <button type="button" class="ghost" id="return">Return trip</button>
+      ${whatsapp ? `<a class="ghost" id="wa" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}
       <button type="button" class="ghost" id="copy">${icon('share', { size: 16 })}Copy link</button>
     </div>`;
   el.querySelector('#copy').onclick = onShare;
