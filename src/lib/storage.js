@@ -1,19 +1,25 @@
-const KEY = 'marganaut.recent.v1';
-/** The key used before the product was renamed; read once, then moved across. */
+const KEY = 'yaanly.recent.v1';
+/** Keys used under earlier product names; read once, then moved across. */
 export const LEGACY_KEY = 'tripwise.recent.v1';
-const MAX = 8;
+export const LEGACY_KEYS = [LEGACY_KEY, 'marganaut.recent.v1'];
 
-/** Move saved trips from the old key to the new one so nobody loses their history. */
-export function migrateLegacy(store = localStorage) {
+/** Move one stored value to a new key without overwriting anything already there. */
+export function migrateKey(store, from, to) {
   try {
-    const old = store.getItem(LEGACY_KEY);
+    const old = store.getItem(from);
     if (old == null) return false;
-    if (store.getItem(KEY) == null) store.setItem(KEY, old);
-    store.removeItem(LEGACY_KEY);
+    if (store.getItem(to) == null) store.setItem(to, old);
+    store.removeItem(from);
     return true;
   } catch {
     return false;
   }
+}
+const MAX = 8;
+
+/** Move saved trips from any earlier key to the current one so nobody loses their history. */
+export function migrateLegacy(store = localStorage) {
+  return LEGACY_KEYS.map((k) => migrateKey(store, k, KEY)).some(Boolean);
 }
 
 function read() {
