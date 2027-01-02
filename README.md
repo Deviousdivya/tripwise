@@ -1,8 +1,8 @@
-# Marganaut
+# Yaanly
 
-![CI](https://github.com/Deviousdivya/marganaut/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Deviousdivya/yaanly/actions/workflows/ci.yml/badge.svg)
 
-**Live:** https://marganaut.vercel.app
+**Live:** https://yaanly.vercel.app
 
 Plan a journey between any two places in India and compare the **real, trusted ways to travel — cab, bus, metro, RRTS, train and flight** — by time, fare and CO₂, with the source of every number shown.
 
@@ -91,4 +91,4 @@ MIT. Data: DataMeet (open data), OpenFlights (ODbL), GeoNames (CC BY 4.0), © Op
 - **Return trip** swaps the places and searches the way back.
 - Train and road-route lookups retry once on a network error or a 5xx answer before falling back (`src/utils/retry.js`).
 - A service worker (`public/sw.js`) keeps the app shell and visited pages working offline, and a banner says when the connection drops. Live data (`/api`, maps, routing) is never cached by it.
-- The product had another name before Marganaut. Trips saved under the old storage key are moved across automatically.
+- The product had another name before Yaanly. Trips saved under the old storage key are moved across automatically.
