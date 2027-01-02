@@ -288,3 +288,13 @@ kbd { font: 600 0.78rem var(--font-body); background: var(--surface-2); border: 
 .fav-list .fav-x { padding: 8px 10px; color: #6b7280; border-left: 1px solid var(--line, #e5e7eb); min-width: 36px; }
 .fav-star.on svg { fill: #f59e0b; color: #f59e0b; }
 a.ghost { text-decoration: none; }
+
+/* Print: a clean one-page itinerary */
+@media print {
+  .site-header, .site-footer, .mobile-bar, .filters, .map-col, .mode-tabs, .a-chips, .sort, #filters-toggle,
+  .trip-summary .actions, .search-panel, .offline-bar, .toast, .skip, .row-actions, [data-toggle] { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .opt, .row-wrap { break-inside: avoid; box-shadow: none !important; border: 1px solid #ccc !important; }
+  .results-view { padding: 0 !important; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.7em; color: #555; }
+}
